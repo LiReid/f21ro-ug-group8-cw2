@@ -1,23 +1,12 @@
-"""BBR 控制器：只负责行为定义和仲裁，硬件细节在 scripts/webots_io。
-
-运行方式：在 Webots 里把 E-puck 的 controller 设成 bbr（见 controllers/bbr/bbr.py）。
-"""
-
 import sys
-from typing import Callable
+from typing import Callable, Optional, Tuple
 
-from scripts.webots_io import RobotIO, TIME_STEP
+from scripts.webot import WebotRobot
 
-ACTIVATION_THRESHOLD = 0.1  # 门限：低于它的行为不参选
+ACTIVATION_THRESHOLD = 0.1
 
 
 class Action:
-    """一个行为 = 激活函数 + 输出函数 + 固定优先级。
-
-    activation_func(data) -> 0..1；不相关时必须返回 0
-    action_func(data)     -> (left, right) rad/s
-    """
-
     def __init__(self, action_func: Callable, activation_func: Callable, priority: int = 0):
         self.action_func = action_func
         self.activation_func = activation_func
@@ -25,7 +14,6 @@ class Action:
         self.priority = priority
 
     def update(self, data) -> float:
-        # 存下来，否则仲裁读到的永远是 0
         self.activation = self.activation_func(data)
         return self.activation
 
@@ -34,46 +22,38 @@ class Action:
 
 
 class Controller:
-    def __init__(self, actions: list, io: RobotIO, dt: int = TIME_STEP):
-        self.actions = actions
-        self.io = io
-        self.dt = dt
-        self.stop = False
-        self.sensor_data = {}
+    """只依赖两个函数：sense() 返回感知数据或 None，actuate(left, right) 写轮速。"""
 
-    def update_sensor_data(self) -> dict:
-        self.sensor_data = self.io.read()
-        return self.sensor_data
+    def __init__(
+        self,
+        actions: list,
+        sense: Callable[[], Optional[dict]],
+        actuate: Callable[[float, float], None],
+    ):
+        self.actions = sorted(actions, key=lambda a: a.priority, reverse=True)  # 高优先级在前
+        self.sense = sense
+        self.actuate = actuate
 
-    def sort_by_priority(self, decrease: bool):
-        if len(self.actions) > 1:
-            self.actions = sorted(self.actions, key=lambda a: a.priority, reverse=decrease)
+    def arbitrate(self, data: dict) -> Tuple[float, float]:
+        """按优先级降序遍历，第一个过门限的行为输出轮速；没有行为活跃则停车。"""
+        for action in self.actions:
+            if action.update(data) > ACTIVATION_THRESHOLD:
+                return action.execute(data)
+        return 0.0, 0.0
 
     def run(self):
-        if self.dt <= 0:
-            return
-        self.sort_by_priority(True)  # 高优先级在前
-        try:
-            while self.io.step():
-                self.update_sensor_data()
-                # 按优先级降序遍历，第一个过门限的执行 -> 字典序仲裁
-                for action in self.actions:
-                    action.update(self.sensor_data)
-                    if action.activation > ACTIVATION_THRESHOLD:
-                        left, right = action.execute(self.sensor_data)
-                        self.io.drive(left, right)
-                        break
-                else:
-                    self.io.stop()  # 没有任何行为活跃：停车
-        finally:
-            self.io.stop()
+        for data in iter(self.sense, None):  # 反复调用 sense，直到返回 None
+            self.actuate(*self.arbitrate(data))
+
+
+def build_actions() -> list:
+    # TODO: add actions
+    return []
 
 
 def main():
-    io = RobotIO()
-    # TODO: 按层填行为，priority 从高到低：脱困 4 / 转弯 3 / marker 2 / 沿墙 1 / 前进 0
-    actions = []
-    Controller(actions, io).run()
+    robot = WebotRobot()
+    Controller(build_actions(), sense=robot.sense, actuate=robot.actuate).run()
     return 0
 
 
