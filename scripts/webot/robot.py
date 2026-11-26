@@ -4,6 +4,14 @@ from .constants import MAX_SPEED, TIME_STEP
 from .sensors import raw2distance
 
 
+#              forward (+x)
+#           ps7(17°)   ps0(-17°)
+#       ps6(46°)           ps1(-46°)
+#     ps5(90°)               ps2(-90°)    <- left is +y, right is -y
+#       ps4(151°)          ps3(-151°)
+#                 back (-x)
+
+
 class WebotRobot:
     def __init__(self):
         from controller import Robot

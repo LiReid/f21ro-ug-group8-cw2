@@ -82,22 +82,26 @@ def STOP_execute(data):
 
 
 def STOP_activation(data):
-    if data[d0] < 0.007 and data[d7] < 0.007:
-        if data[d6] < 0.007 and data[d1] < 0.007:
-            if data[d5] < 0.007 and data[d2] < 0.007:
+    if data["d0"] < 0.007 and data["d7"] < 0.007:
+        if data["d6"] < 0.007 and data["d1"] < 0.007:
+            if data["d5"] < 0.007 and data["d2"] < 0.007:
                 return 1.0
     return 0.0
 
 
 # action 3: turn
-# describe: turn left/right when obstacle in robot's way
+# describe: turn left/right (depends on which side is closer) when obstacle in robot's way
 
 def TURN_execute(data):
-    pass
+    diff: float = data["d5"] + data["d4"] - data["d2"] - data["d3"]  # if > 0, means right side is closer
+    diff *= 2  # TODO: replace 2 to a real speed factor
+    return BASE_SPEED + diff, BASE_SPEED - diff
 
 
 def TURN_activation(data):
-
+    diff: float = data["d5"] + data["d4"] - data["d2"] - data["d3"]
+    if abs(diff) < 0.03 and (data["d0"] + data["d7"]) < 0.1:  # TODO: replace 0.03 and 0.1 to a real therehold value
+        return 1.0
     return 0.0
 
 
@@ -108,6 +112,13 @@ def TURN_activation(data):
 # action 5: go alone walls
 # describe:
 
+
+# action 6:
+# describe:
+
+
+# action 7:
+# describe:
 
 # </actions>
 
