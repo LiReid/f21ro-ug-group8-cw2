@@ -1,16 +1,20 @@
 import sys
 from typing import Callable, Optional, Tuple
 
-from scripts.webot import MAX_SPEED
-from scripts.webot import WebotRobot
+from scripts.webot import MAX_SPEED, WebotRobot
 
 ACTIVATION_THRESHOLD = 0.1
 
+STOP_DISTANCE = 0.04  # m, closer than this in front -> obstacle
+FRONT_SENSORS = ("d0", "d7")  # ps0 / ps7: the two front-facing sensors
+BASE_SPEED = MAX_SPEED / 3  # rad/s
+
 
 class Action:
-    def __init__(self, action_func: Callable, activation_func: Callable, priority: int = 0):
+    def __init__(self, action_func: Callable, activation_func: Callable, name: str = "", priority: int = 0):
         self.action_func = action_func  # return speed command
         self.activation_func = activation_func  # return activation
+        self.name = name or action_func.__name__
         self.activation = 0.0
         self.priority = priority
 
@@ -28,10 +32,14 @@ class Controller:
         self.actions = sorted(actions, key=lambda a: a.priority, reverse=True)  # 高优先级在前
         self.sense = sense
         self.actuate = actuate
+        self.current = None
 
     def arbitrate(self, data: dict) -> Tuple[float, float]:
         for action in self.actions:
             if action.update(data) > ACTIVATION_THRESHOLD:
+                if action is not self.current:
+                    self.current = action
+                    print(f"[bbr] action -> {action.name}")
                 return action.execute(data)
         return 0.0, 0.0
 
@@ -42,42 +50,41 @@ class Controller:
 
 # <actions>
 # action 0: idle
-# describe: stay put. for test only.
+# describe: stay put. fallback behaviour, also stops the robot when moving forward is inhibited.
 
-def IDLE_execute():
-    return 0, 0
+def IDLE_execute(data):
+    return 0.0, 0.0
 
 
-def IDLE_activation():
-    print("Now im is idle.")
-    return 0
+def IDLE_activation(data):
+    return 1.0
 
 
 # action 1: move forward
-# describe: move forward if there is no obstacle.
+# describe: move forward while the way ahead is clear.
 
-def MF_execute():
-    return MAX_SPEED / 4, MAX_SPEED / 4
+def MF_execute(data):
+    return BASE_SPEED, BASE_SPEED
 
 
 def MF_activation(data):
-    d3 = data["d3"] >= 0.3
-    d4 = data["d4"] >= 0.3
-    d5 = data["d5"] >= 0.3
-    return d3 & d4 & d5
+    nearest = min(data[key] for key in FRONT_SENSORS)
+    return 1.0 if nearest > STOP_DISTANCE else 0.0
 
 
 # action 2:
-
 
 # </actions>
 
 
 def build_actions() -> list:
     actions = []
-    # TODO: add actions
-    IDLE_action = Action(IDLE_execute, IDLE_activation)
+    # TODO: add more actions
+    IDLE_action = Action(IDLE_execute, IDLE_activation, "IDLE", -1)
     actions.append(IDLE_action)
+
+    MF_action = Action(MF_execute, MF_activation, "MOVE_FORWARD", 1)
+    actions.append(MF_action)
     return actions
 
 
