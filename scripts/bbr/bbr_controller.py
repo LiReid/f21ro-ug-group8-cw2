@@ -49,7 +49,7 @@ class Controller:
 
 
 # <actions>
-# action 0: idle
+# action 0: idle(default actions)
 # describe: stay put. fallback behaviour, also stops the robot when moving forward is inhibited.
 
 def IDLE_execute(data):
@@ -67,12 +67,47 @@ def MF_execute(data):
     return BASE_SPEED, BASE_SPEED
 
 
-def MF_activation(data):
-    nearest = min(data[key] for key in FRONT_SENSORS)
-    return 1.0 if nearest > STOP_DISTANCE else 0.0
+def MF_activation(data: dict):
+    nearest: float = min(data[key] for key in FRONT_SENSORS)
+    if nearest >= STOP_DISTANCE:
+        return 1.0
+    return 0.0
 
 
-# action 2:
+# action 2: stop
+# describe: stop when obstacle in front/left and right
+
+def STOP_execute(data):
+    return 0.0, 0.0
+
+
+def STOP_activation(data):
+    if data[d0] < 0.007 and data[d7] < 0.007:
+        if data[d6] < 0.007 and data[d1] < 0.007:
+            if data[d5] < 0.007 and data[d2] < 0.007:
+                return 1.0
+    return 0.0
+
+
+# action 3: turn
+# describe: turn left/right when obstacle in robot's way
+
+def TURN_execute(data):
+    pass
+
+
+def TURN_activation(data):
+
+    return 0.0
+
+
+# action 4: detect black
+# describe:
+
+
+# action 5: go alone walls
+# describe:
+
 
 # </actions>
 
