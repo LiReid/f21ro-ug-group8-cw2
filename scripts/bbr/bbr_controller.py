@@ -22,20 +22,13 @@ class Action:
 
 
 class Controller:
-    """只依赖两个函数：sense() 返回感知数据或 None，actuate(left, right) 写轮速。"""
-
-    def __init__(
-        self,
-        actions: list,
-        sense: Callable[[], Optional[dict]],
-        actuate: Callable[[float, float], None],
-    ):
+    def __init__(self, actions: list, sense: Callable[[], Optional[dict]],
+                 actuate: Callable[[float, float], None], ):
         self.actions = sorted(actions, key=lambda a: a.priority, reverse=True)  # 高优先级在前
         self.sense = sense
         self.actuate = actuate
 
     def arbitrate(self, data: dict) -> Tuple[float, float]:
-        """按优先级降序遍历，第一个过门限的行为输出轮速；没有行为活跃则停车。"""
         for action in self.actions:
             if action.update(data) > ACTIVATION_THRESHOLD:
                 return action.execute(data)
@@ -44,6 +37,25 @@ class Controller:
     def run(self):
         for data in iter(self.sense, None):  # 反复调用 sense，直到返回 None
             self.actuate(*self.arbitrate(data))
+
+
+# <actions>
+# action 1: AFK
+
+def AFK_execute():
+    pass
+
+def AFK_activation():
+    pass
+
+# action 2:
+
+
+
+
+
+
+# </actions>
 
 
 def build_actions() -> list:

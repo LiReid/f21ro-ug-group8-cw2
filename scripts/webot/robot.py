@@ -14,13 +14,11 @@ class WebotRobot:
     """e-puck 的感知与执行接口。一个周期固定为: sense() -> 计算 -> actuate()。"""
 
     def __init__(self):
-        from controller import Robot  # 延迟导入：只有真正连机器人时才需要
-
+        from controller import Robot
         self._robot = Robot()
 
         self._left_motor = self._robot.getDevice("left wheel motor")
         self._right_motor = self._robot.getDevice("right wheel motor")
-        # 速度模式：位置设为无穷远，之后只用 setVelocity
         self._left_motor.setPosition(float("inf"))
         self._right_motor.setPosition(float("inf"))
         self._left_motor.setVelocity(0.0)
@@ -35,11 +33,9 @@ class WebotRobot:
             sensor.enable(TIME_STEP)
 
     def sense(self) -> Optional[dict]:
-        """推进一个控制周期并返回传感器数据。仿真结束时返回 None。
-
-        ps0..ps7 原始值(0..4095)   d0..d7 距离(米)
-        gs0..gs2 地面反射(约 300..1000)   t 仿真时间(秒)
-        """
+        # return sensers' data
+        # ps0-ps7 (0..4095)   d0-d7 distance(m)
+        # gs0-gs2 (about 300..1000)   time(s)
         if self._robot.step(TIME_STEP) == -1:
             return None
 
@@ -56,6 +52,6 @@ class WebotRobot:
         return data
 
     def actuate(self, left: float, right: float) -> None:
-        """写电机，单位 rad/s，自动限幅到 +-MAX_SPEED。"""
+        # execute the speed command. rad/s
         self._left_motor.setVelocity(max(-MAX_SPEED, min(MAX_SPEED, left)))
         self._right_motor.setVelocity(max(-MAX_SPEED, min(MAX_SPEED, right)))
