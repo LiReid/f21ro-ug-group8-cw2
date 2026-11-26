@@ -9,7 +9,7 @@
 
 from .constants import GS_TABLE, MAX_SPEED, PS_MAX_RANGE, PS_TABLE, TIME_STEP, WHEEL_RADIUS
 from .robot import WebotRobot
-from .sensors import closeness, raw_to_distance
+from .sensors import closeness, raw2distance
 
 __all__ = [
     "WebotRobot",
@@ -19,6 +19,6 @@ __all__ = [
     "PS_MAX_RANGE",
     "PS_TABLE",
     "GS_TABLE",
-    "raw_to_distance",
+    "raw2distance",
     "closeness",
 ]

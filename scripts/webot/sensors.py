@@ -1,7 +1,7 @@
 from .constants import PS_MAX_RANGE, PS_TABLE
 
 
-def raw_to_distance(raw: float) -> float:
+def raw2distance(raw: float) -> float:
     if raw >= PS_TABLE[0][1]:
         return PS_TABLE[0][0]
     for (d0, v0), (d1, v1) in zip(PS_TABLE, PS_TABLE[1:]):

@@ -1,18 +1,10 @@
-"""唯一接触 Webots API 的地方。对控制器只暴露 sense() 和 actuate() 两个函数。
-
-`from controller import Robot` 故意放在 __init__ 里而不是模块顶部，
-这样在 Webots 之外 import 这个包不会失败（测试、画图都能用）。
-"""
-
 from typing import Optional
 
 from .constants import MAX_SPEED, TIME_STEP
-from .sensors import raw_to_distance
+from .sensors import raw2distance
 
 
 class WebotRobot:
-    """e-puck 的感知与执行接口。一个周期固定为: sense() -> 计算 -> actuate()。"""
-
     def __init__(self):
         from controller import Robot
         self._robot = Robot()
@@ -34,16 +26,15 @@ class WebotRobot:
 
     def sense(self) -> Optional[dict]:
         # return sensers' data
-        # ps0-ps7 (0..4095)   d0-d7 distance(m)
-        # gs0-gs2 (about 300..1000)   time(s)
+        # d0-d7 distance(m)
+        # gs0-gs2 (about 300..1000)
         if self._robot.step(TIME_STEP) == -1:
             return None
 
         data = {}
         for i, sensor in enumerate(self._ps):
             raw = sensor.getValue()
-            data[f"ps{i}"] = raw
-            data[f"d{i}"] = raw_to_distance(raw)
+            data[f"d{i}"] = raw2distance(raw)
 
         for i, sensor in enumerate(self._gs):
             data[f"gs{i}"] = sensor.getValue()
