@@ -22,3 +22,6 @@ Thumbs.db
 
 # scratch / extracted text
 docs/cw2_*.txt
+
+# temp workspace
+_tmp/
