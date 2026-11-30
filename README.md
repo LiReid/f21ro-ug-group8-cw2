@@ -26,7 +26,14 @@ first-arm corridor. Otherwise, the robot should turn left. (Fig. 1).
 
 For more details, see `./docs/Coursework_2 (CW2)_2026.pdf`.
 
-## what we should do?
+## status
+
+- bbr: almost finished (claude-opus-5.5)
+- er : still working (deepseek-v-4.1-flash)
+- nr : still working (gpt-6.2-sol)
+- compare: not started yet
+
+## what should we do?
 
 Develop three independently designed solutions: (A) a behaviour-based
 controller, (B) an evolved feedback controller, and (C) a closed-loop spiking
