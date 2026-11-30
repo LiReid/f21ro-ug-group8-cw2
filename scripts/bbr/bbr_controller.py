@@ -49,8 +49,8 @@ class Controller:
 
 
 # <actions>
-# action 0: idle(default actions)
-# describe: stay put. fallback behaviour, also stops the robot when moving forward is inhibited.
+# action 0: idle(default action)
+# describe: stay put. fallback behavior, also stops the robot when moving forward is inhibited.
 
 def IDLE_execute(data):
     return 0.0, 0.0
@@ -106,11 +106,18 @@ def TURN_activation(data):
 
 
 # action 4: detect black
-# describe:
+# describe: turn right when
 
 
 # action 5: go alone walls
 # describe:
+
+def GAW_execute(data):
+    pass
+
+
+def GAW_activation(data):
+    pass
 
 
 # action 6:

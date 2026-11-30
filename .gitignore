@@ -19,9 +19,11 @@ Thumbs.db
 # Webots
 *.wbproj
 *.webots
+# per-machine controller interpreter/ PYTHONPATH setup (see controllers/runtime.ini.example)
+controllers/*/runtime.ini
 
-# scratch / extracted text
-docs/cw2_*.txt
+# Local coursework documents
+/docs/
 
 # temp workspace
 _tmp/
