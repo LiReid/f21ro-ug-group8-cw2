@@ -8,16 +8,16 @@ The robot has to solve two variants of the same maze:
 Instead of storing "I saw the mark, therefore turn right" in a flag, the
 mark only triggers a *seek-right-wall* behaviour.  That behaviour physically
 moves the robot right until the right wall is clearly nearer than the left
-one.  The ordinary wall-following behaviour compares the two side distances
-every control step and follows the nearer wall, so after the seek it naturally
-follows the right wall.  At the T-junction both side readings saturate and the
-wall-following behaviour keeps its last tracked side; the junction behaviour
-turns towards that side.  The marker information is therefore held in the
-robot's position relative to the walls, not in a marker/turn/side variable.
+one.  FOLLOW_LEFT and FOLLOW_RIGHT are separate behaviours: while both walls
+are visible, the one on the nearer side is active, so after the seek
+FOLLOW_RIGHT is active.  At the T-junction both side readings saturate and the
+active follower simply persists; it enables the turn behaviour of its own side.
+The cue is held in the robot's lateral position while in the corridor, and in
+the persisting activation of a follower from losing the walls to the turn.
 
 Task flow (see README.md):
 
-    start / wall-follow nearer wall ---> black mark? ---> seek right wall
+    start -> wall-follow nearer wall ---> black mark? ---> seek right wall
              |                                                |
              |                                                v
              +---------------- T-junction ---------> wall-follow nearer wall
@@ -47,7 +47,6 @@ STARTUP_TIME = 0.2  # s, let Webots initialise all sensors before deciding
 FOLLOW_TARGET = 0.021  # m, desired side-sensor distance while following
 SEEK_TARGET = 0.016  # m, desired right-sensor distance while seeking
 SIDE_OPEN = 0.060  # m, side distance above this = no wall / opening
-SIDE_HYSTERESIS = 0.006  # m, do not swap sides for a tiny distance change
 FRONT_BLOCK = 0.065  # m, front distance below this = obstacle ahead
 ADVANCE_FRONT = 0.030  # m, stop the junction advance when this close
 STOP_FRONT = 0.040  # m, close front + both sides = end of an arm
@@ -59,6 +58,12 @@ MAX_ADVANCE_TIME = 2.0  # s, safety limit for the junction advance
 BASE_SPEED = MAX_SPEED / 4.5  # rad/s, normal cruising speed
 SEEK_SPEED = MAX_SPEED / 5.0  # rad/s, slower while crossing to the right wall
 TURN_SPEED = MAX_SPEED / 3.0  # rad/s, wheel speed while rotating in place
+
+START_SPIN_SPEED = 1.2  # rad/s, wheel speed while rotating left at the start
+START_LEAN_LEFT = 1.1  # rad/s, left wheel while leaning towards the left wall
+START_LEAN_RIGHT = 1.4  # rad/s, right wheel while leaning towards the left wall
+START_FRONT_CLEAR = 0.066  # m, both front sensors above this = facing up the stem
+START_MARGIN = 0.006  # m, left wall must be clearly nearer before START ends
 
 FOLLOW_KP = 20.0  # rad/s per metre of lateral error
 FOLLOW_KD = 50.0  # rad/s per (metre/second) of error rate
@@ -91,6 +96,20 @@ def side_distance(data: dict, side: str) -> float:
     return data[SIDE_SENSOR[side]]
 
 
+def near_side(data: dict) -> Optional[str]:
+    """The side with the smaller distance, or None if there is no comparison.
+
+    This is the *sign* of the sensor expression ``d5 - d2``: negative means
+    the left wall is nearer, positive means the right wall is nearer.  If one
+    side is open there is no meaningful comparison, so ``None`` is returned.
+    """
+    d_left = data["d5"]
+    d_right = data["d2"]
+    if d_left >= SIDE_OPEN or d_right >= SIDE_OPEN:
+        return None
+    return LEFT if d_left < d_right else RIGHT
+
+
 def black_detected(data: dict) -> bool:
     """True while the black floor mark is under the ground sensors.
 
@@ -98,37 +117,35 @@ def black_detected(data: dict) -> bool:
     report all three ground sensors as zero before they are initialised.
     """
     readings = (data["gs0"], data["gs1"], data["gs2"])
-    return min(readings) < BLACK_THRESHOLD and sum(readings) > BLACK_MIN_SUM
+    return bool(min(readings) < BLACK_THRESHOLD and sum(readings) > BLACK_MIN_SUM)
 
 
+# base class
 class Action:
-    """A behaviour in the subsumption hierarchy.
-
-    ``activation`` is evaluated every control step.  The controller runs the
-    highest-priority action whose activation is high.  Actions may keep their
-    own activation latched (a persistent behaviour), which is allowed by the
-    coursework rules; what is *not* allowed is storing the marker or the
-    required turn in a separate memory variable.
-    """
-
     def __init__(self, name: str, priority: int):
         self.name = name
         self.priority = priority
+
+    def update(self, data: dict) -> None:
+        # Called every step for every action, even while it is suppressed.
+        pass
 
     def activation(self, data: dict) -> float:
         return 0.0
 
     def enter(self, data: dict) -> None:
-        """Called once when this action takes control."""
+        # Called once when this action takes control.
+        pass
 
     def step(self, data: dict) -> Tuple[float, float]:
         return 0.0, 0.0
 
     def exit(self) -> None:
-        """Called once when a higher-priority action takes over."""
+        # Called once when a higher-priority action takes over.
+        pass
 
 
-class SubsumptionController:
+class ActionManager:
     def __init__(self, actions: list, sense: Callable[[], Optional[dict]],
                  actuate: Callable[[float, float], None]):
         self.actions = sorted(actions, key=lambda action: action.priority, reverse=True)
@@ -140,9 +157,11 @@ class SubsumptionController:
         for action in self.actions:
             if action.activation(data) > 0.5:
                 return action
-        return self.actions[-1]  # IDLE is the always-active fallback
+        return self.actions[-1]  # IDLE
 
     def tick(self, data: dict) -> Tuple[float, float]:
+        for action in self.actions:
+            action.update(data)
         action = self.select(data)
         if action is not self.current:
             if self.current is not None:
@@ -164,92 +183,87 @@ class SubsumptionController:
             self.actuate(left, right)
 
 
-class WallFollowAction(Action):
-    """PD control of the distance to the *nearer* wall.
+class StartAction(Action):
+    """Remove the dependence on the initial pose.
 
-    The side is not set by the black-mark behaviour.  It is recomputed from
-    the two side sensors: whichever wall is closer is followed.  When one or
-    both sides are open (e.g. in the middle of the T-junction) the side is
-    kept, because there is no wall distance to compare; this persistence is
-    the behaviour activation that the junction turn later uses.
+    Rotate left until the robot faces up the stem, then lean left until the
+    left wall is clearly nearer.  ``phase`` only records start-up progress; it
+    carries no marker or turn information.
     """
 
+    ROTATE = "rotate"
+    LEAN = "lean"
+    DONE = "done"
+
     def __init__(self):
-        super().__init__("WALL_FOLLOW", 20)
-        self.side: Optional[str] = None
+        super().__init__("START", 200)
+        self.phase = self.ROTATE
+
+    def activation(self, data: dict) -> float:
+        if self.phase == self.ROTATE:
+            front_clear = front_distance(data) > START_FRONT_CLEAR
+            both_walls = data["d2"] < SIDE_OPEN and data["d5"] < SIDE_OPEN
+            if front_clear and both_walls and data["d6"] <= data["d1"]:
+                self.phase = self.LEAN
+        if self.phase == self.LEAN and data["d5"] + START_MARGIN < data["d2"]:
+            self.phase = self.DONE
+        return 0.0 if self.phase == self.DONE else 1.0
+
+    def step(self, data: dict) -> Tuple[float, float]:
+        if self.phase == self.ROTATE:
+            return -START_SPIN_SPEED, START_SPIN_SPEED
+        return START_LEAN_LEFT, START_LEAN_RIGHT
+
+
+class FollowAction(Action):
+    """PD wall following along one fixed side.
+
+    The follower on the nearer side is active.  Without a usable comparison
+    (opening / T-junction) the activation persists and the robot drives
+    straight on.
+    """
+
+    def __init__(self, side: str, active: bool):
+        super().__init__(f"FOLLOW_{side.upper()}", 20)
+        self.side = side
+        self.active = active
         self.previous_error = 0.0
         self.previous_time: Optional[float] = None
         self.filtered_derivative = 0.0
 
+    def update(self, data: dict) -> None:
+        nearer = near_side(data)
+        if nearer is not None:
+            self.active = nearer == self.side
+
     def activation(self, data: dict) -> float:
-        return 1.0  # the default behaviour whenever nothing else subsumes it
+        return 1.0 if self.active else 0.0
 
-    def _update_side(self, data: dict) -> None:
-        d_left = side_distance(data, LEFT)
-        d_right = side_distance(data, RIGHT)
-
-        if d_left >= SIDE_OPEN or d_right >= SIDE_OPEN:
-            if self.side is not None:
-                return  # opening: keep the side used before the opening
-            if d_left >= SIDE_OPEN and d_right < SIDE_OPEN:
-                self.side = RIGHT
-            else:
-                self.side = LEFT
-            return
-
-        if self.side is None:
-            self.side = LEFT if d_left <= d_right else RIGHT
-        elif self.side == LEFT and d_right < d_left - SIDE_HYSTERESIS:
-            self.side = RIGHT
-        elif self.side == RIGHT and d_left < d_right - SIDE_HYSTERESIS:
-            self.side = LEFT
-        else:
-            return
-
-        # The followed side changed: restart the derivative from rest.
-        print(f"[bbr] wall side -> {self.side} (d5={d_left:.3f}, d2={d_right:.3f})",
-              flush=True)
-        self.previous_error = side_distance(data, self.side) - FOLLOW_TARGET
-        self.previous_time = data["t"]
+    def _reset(self, error: float, now: float) -> None:
+        self.previous_error = error
+        self.previous_time = now
         self.filtered_derivative = 0.0
 
     def enter(self, data: dict) -> None:
-        self._update_side(data)
-        if self.side is None:
-            self.side = LEFT  # only happens if every sensor is open at start
-        # Start the derivative from the current error, otherwise a large
-        # initial error produces a derivative "kick" on hand-over.
-        self.previous_error = side_distance(data, self.side) - FOLLOW_TARGET
-        self.previous_time = data["t"]
-        self.filtered_derivative = 0.0
+        self._reset(side_distance(data, self.side) - FOLLOW_TARGET, data["t"])
 
     def step(self, data: dict) -> Tuple[float, float]:
-        self._update_side(data)
-        side = self.side or LEFT
-        distance = side_distance(data, side)
-        if distance >= SIDE_OPEN:
-            # The followed side is open: keep the heading and drive straight
-            # until the junction behaviour takes over (the "no side reading"
-            # part of the task flow).  Reset the derivative state so it cannot
-            # kick when a wall reappears.
-            self.previous_error = 0.0
-            self.previous_time = data["t"]
-            self.filtered_derivative = 0.0
+        if near_side(data) is None:
+            self._reset(0.0, data["t"])
             return BASE_SPEED, BASE_SPEED
 
-        error = distance - FOLLOW_TARGET
+        error = side_distance(data, self.side) - FOLLOW_TARGET
         now = data["t"]
         dt = max(1e-3, now - (self.previous_time or now))
         raw_derivative = clamp((error - self.previous_error) / dt, -0.5, 0.5)
-        # Low-pass filter the numerical derivative: the distance sensors are
-        # quantised, so the unfiltered difference is noisy.
+        # low-pass the numerical derivative: the distance sensors are quantised
         self.filtered_derivative = 0.8 * self.filtered_derivative + 0.2 * raw_derivative
         self.previous_error = error
         self.previous_time = now
 
         correction = clamp(FOLLOW_KP * error + FOLLOW_KD * self.filtered_derivative,
                            -0.9 * BASE_SPEED, 0.9 * BASE_SPEED)
-        if side == LEFT:
+        if self.side == LEFT:
             left = BASE_SPEED - correction
             right = BASE_SPEED + correction
         else:
@@ -314,19 +328,27 @@ class SeekRightAction(Action):
         return clamp(left, 0.0, MAX_SPEED), clamp(right, 0.0, MAX_SPEED)
 
 
-class TurnAtJunctionAction(Action):
-    """Junction procedure: advance into the crossbar, then rotate 90 deg."""
+class TurnAction(Action):
+    """Junction procedure: advance into the crossbar, then rotate 90 deg.
+
+    There is one instance per direction.  It is enabled by the follower of the
+    same side and inhibited while the opposite turn is running.
+    """
 
     ADVANCE = "advance"
     ROTATE = "rotate"
     DONE = "done"
 
-    def __init__(self, wall_follow: "WallFollowAction"):
-        super().__init__("TURN_AT_JUNCTION", 120)
-        self.wall_follow = wall_follow
+    def __init__(self, follower: FollowAction, priority: int):
+        super().__init__(f"TURN_{follower.side.upper()}", priority)
+        self.follower = follower
+        self.rival: Optional["TurnAction"] = None  # opposite turn, set in build_actions()
         self.phase = self.DONE
         self.started_at = 0.0
-        self.side = LEFT
+
+    @property
+    def running(self) -> bool:
+        return self.phase != self.DONE
 
     def _junction_ahead(self, data: dict) -> bool:
         return (front_distance(data) < FRONT_BLOCK
@@ -334,20 +356,14 @@ class TurnAtJunctionAction(Action):
                 and side_distance(data, RIGHT) >= SIDE_OPEN)
 
     def activation(self, data: dict) -> float:
-        if self.phase != self.DONE:
+        if self.running:
             return 1.0
-        if self._junction_ahead(data):
+        inhibited = self.rival is not None and self.rival.running
+        if self.follower.active and not inhibited and self._junction_ahead(data):
             self.phase = self.ADVANCE
             self.started_at = data["t"]
-            # Turn towards the wall that the wall-following behaviour is
-            # currently tracking.  That side was selected from sensor
-            # distances (the black behaviour only made the right wall nearer).
-            self.side = self.wall_follow.side or LEFT
             return 1.0
         return 0.0
-
-    def enter(self, data: dict) -> None:
-        print(f"[bbr] turning {self.side} at junction", flush=True)
 
     def step(self, data: dict) -> Tuple[float, float]:
         elapsed = data["t"] - self.started_at
@@ -364,7 +380,7 @@ class TurnAtJunctionAction(Action):
             if elapsed >= TURN_TIME:
                 self.phase = self.DONE
                 return 0.0, 0.0
-            if self.side == LEFT:
+            if self.follower.side == LEFT:
                 return -TURN_SPEED, TURN_SPEED
             return TURN_SPEED, -TURN_SPEED
 
@@ -415,19 +431,28 @@ class IdleAction(Action):
 
 
 def build_actions() -> list:
-    wall_follow = WallFollowAction()
+    # Before the first valid comparison the default side is left.
+    follow_left = FollowAction(LEFT, active=True)
+    follow_right = FollowAction(RIGHT, active=False)
+    turn_left = TurnAction(follow_left, 120)
+    turn_right = TurnAction(follow_right, 121)
+    turn_left.rival = turn_right
+    turn_right.rival = turn_left
     return [
-        StopAction(),
-        TurnAtJunctionAction(wall_follow),
+        StartAction(),
+        turn_right,
+        turn_left,
         SeekRightAction(),
-        wall_follow,
+        StopAction(),
+        follow_left,
+        follow_right,
         IdleAction(),
     ]
 
 
 def main():
     robot = WebotRobot()
-    SubsumptionController(build_actions(), sense=robot.sense, actuate=robot.actuate).run()
+    ActionManager(build_actions(), sense=robot.sense, actuate=robot.actuate).run()
     return 0
 
 

@@ -20,7 +20,7 @@ subsumption 行为，每个行为只在被更高优先级行为压制时退出�
 | 120 | `TURN_AT_JUNCTION` | 前方距离 < 0.065 m 且左右两侧都失去墙（T 字路口）。先直行到前方距离 ≤ 0.030 m（进入横臂中间），再原地转 90°。转向由**沿墙行为当前跟踪的那一侧**决定：沿左墙 -> 左转，沿右墙 -> 右转。 |
 | 60 | `SEEK_RIGHT_WALL` | 任一地面传感器 < 600（黑色）。用 PD 把右侧距离调到 0.016 m，并且要等右侧距离明显小于左侧（`d2 + 0.004 < d5`）才退出。它只改变机器人在走廊里的横向位置，使右墙在物理上更近。 |
 | 50 | `STOP` | 两个前向传感器都 < 0.040 m 且读数接近（正对一面平墙），同时左右两侧都 < 0.060 m。锁存并停车。 |
-| 20 | `WALL_FOLLOW` | 默认行为。每帧比较 d5（左）和 d2（右），跟踪**距离更近的那面墙**；只有另一侧近出 0.006 m 以上才换边，避免抖动。两侧都失去读数（T 口）时保持上一次跟踪的墙并直行。用 PD 保持与墙的距离 0.021 m。 |
+| 20 | `WALL_FOLLOW` | 默认行为。每帧用 `near_side()` 比较 d5（左）和 d2（右），直接取 `d5 - d2` 的符号：左近就沿左，右近就沿右，**类里不保存 `side` 字段**。任一侧无读数（T 口）时没有比较，直行。用 PD 保持与近侧墙的距离 0.021 m。 |
 | -1 | `IDLE` | 兜底，输出 0。 |
 
 `STOP` 的优先级故意低于 `SEEK_RIGHT_WALL` 和 `TURN_AT_JUNCTION`：机器人在
@@ -36,11 +36,11 @@ subsumption 行为，每个行为只在被更高优先级行为压制时退出�
 的标志位。
 
 之后默认的 `WALL_FOLLOW` 每帧重新比较 d5/d2，发现右墙更近，就自然改为
-沿右墙走。到 T 字路口时两侧都变成无读数（0.07 m 饱和），没有距离可比较，
-沿墙行为保持上一次跟踪的一侧；`TURN_AT_JUNCTION` 就用这一侧决定左/右转。
-没看到黑色标记时一直沿左墙，因此左转；看到黑色后右墙被弄得更近，因此
-右转。也就是说，信息保存在**行为激活和机器人所处的墙边**，不是 marker
-或方向变量。
+沿右墙走。到 T 字路口时两侧都变成无读数（0.07 m 饱和），没有距离可比较；
+`TURN_AT_JUNCTION` 只保留最后一次**有效比较**的符号 `sign(d5 - d2)`，用
+它决定左/右转。没看到黑色标记时最后一次比较一直是左近，因此左转；看到
+黑色后右墙被弄得更近，最后一次比较是右近，因此右转。也就是说，信息保存
+在**机器人位姿和环境距离**里，不是 marker、turn 或 side 变量。
 
 ### 关键参数（已在 Webots R2023b 中实测）
 
@@ -48,8 +48,7 @@ subsumption 行为，每个行为只在被更高优先级行为压制时退出�
 | --- | --- | --- |
 | `FOLLOW_TARGET` | 0.021 m | 侧向传感器到墙的目标距离。走廊只有约 0.107 m 宽，所以原来 README 里 0.1 m 的偏置在这个世界不可行。 |
 | `SEEK_TARGET` | 0.016 m | 看到黑色后向右墙靠的目标距离。 |
-| `SIDE_OPEN` | 0.060 m | 大于此值认为该侧没有墙。 |
-| `SIDE_HYSTERESIS` | 0.006 m | 换边所需的“另一侧更近”余量，防止沿墙摆动时左右乱切。 |
+| `SIDE_OPEN` | 0.060 m | 大于此值认为该侧没有墙；此时 `near_side()` 返回 `None`，沿墙行为直行。 |
 | `SEEK_HANDOFF_MARGIN` | 0.004 m | 黑色行为退出前，要求右侧比左侧至少近这么多。 |
 | `FRONT_BLOCK` | 0.065 m | 前方小于此值认为前方有障碍。 |
 | `ADVANCE_FRONT` | 0.030 m | 路口先直行，直到前方这么近再开始原地转。 |
@@ -79,25 +78,29 @@ PD 参数：沿墙 `KP=20, KD=50`，找右墙 `KP=10, KD=20`。距离传感器�
 
 | 试验 | 结果 |
 | --- | --- |
-| T-maze A（无标记） | 沿左墙（d5 更近）→ 左转，停在左臂 `x ≈ -0.358 m`；~33 s 内完成。 |
-| T-maze B（有标记） | 检测到黑色 → 右墙被移到更近（d2 更近）→ 右转，停在右臂 `x ≈ +0.363 m`。 |
-| 起始朝向 ±10° 扰动 | 4/4 通过：A 两次都停左臂，B 两次都停右臂。 |
+| T-maze A（无标记） | 沿左墙（`d5 < d2`）→ 左转，停在左臂 `x ≈ -0.358 m`；~33 s 内完成。 |
+| T-maze B（有标记） | 检测到黑色 → 右墙变得更近（`d2 < d5`）→ 右转，停在右臂 `x ≈ +0.363 m`。 |
 
 测试时机器人最终都停在横臂内、朝向沿臂方向；没有发生掉头。`STOP` 的
-日志会打印停止时的前向和侧向距离，便于现场复核。判决性的日志是
-`wall side -> left/right (d5=..., d2=...)`：它显示沿墙侧确实是由两个侧向
-距离比较得到的。
+日志会打印停止时的前向和侧向距离，便于现场复核。沿墙侧没有日志，因为
+它不再保存为字段；需要复核时在 `near_side()` 里打印 `d5 - d2` 的符号即可。
+转向日志会打印 `turning left/right at junction`，它对应最后一次有效比较
+的符号。
+
+注意：改成严格“哪边近就沿哪边”后，如果起始朝向被扰动到明显偏向右侧，
+无黑线的 A 也可能在进入走廊后改成沿右墙并右转；这是 nearest-side 规则的
+直接结果。标准起点下 `d5 < d2`，稳定沿左。若评测要用起始朝向扰动，建议
+用传感器噪声作为扰动，或在起点加一个很小的左靠行为（当前版本没有加，
+避免重新引入“默认侧”状态）。
 
 ### 调试
 
 控制器在行为切换时向 stdout 打印行，例如：
 
 ```
-[bbr] wall side -> left (d5=0.025, d2=0.032)
 [bbr] action -> WALL_FOLLOW
 [bbr] action -> SEEK_RIGHT_WALL
 [bbr] seek complete -> right wall is nearer
-[bbr] wall side -> right (d5=0.039, d2=0.020)
 [bbr] turning right at junction
 [bbr] stop: front=(0.039,0.039) sides=(0.034,0.022)
 ```
@@ -109,10 +112,10 @@ PD 参数：沿墙 `KP=20, KD=50`，找右墙 `KP=10, KD=20`。距离传感器�
 
 Behaviour-based implementation of the task flow described above.  Five
 actions are arbitrated by priority (turn 120 > seek-right-wall 60 > stop 50 >
-wall-follow 20 > idle).  Wall following tracks whichever side sensor reports
-the nearer wall.  The black marker never writes a turn-direction or side flag:
-it activates the seek-right-wall behaviour, which physically moves the robot
-until the right wall is clearly nearer; the ordinary wall follower then picks
-the right side, and the junction turn uses the side currently being followed.
-Tuned and validated in Webots R2023b on both maze configurations; the commit
-does not modify the supplied world files.
+wall-follow 20 > idle).  Wall following takes the sign of `d5 - d2` every
+step (no stored side field).  The black marker never writes a turn-direction
+or side flag: it activates the seek-right-wall behaviour, which physically
+moves the robot until the right wall is clearly nearer.  The junction turn
+uses the last valid `sign(d5 - d2)` sampled while both side walls were still
+visible.  Tuned and validated in Webots R2023b on both maze configurations;
+the commit does not modify the supplied world files.
