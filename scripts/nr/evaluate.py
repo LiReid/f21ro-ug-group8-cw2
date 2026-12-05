@@ -70,7 +70,7 @@ def main():
     parser.add_argument("--timeout", type=float, default=300.0)
     args = parser.parse_args()
     if args.trials < 1 or any(not math.isfinite(v) or v <= 0 for v in
-                             (args.trial_seconds, args.threshold, args.motor_gain, args.timeout)):
+                              (args.trial_seconds, args.threshold, args.motor_gain, args.timeout)):
         parser.error("trials, seconds, threshold, motor-gain and timeout must be positive")
     try:
         yaws = [float(value) for value in args.yaw_list.split(",")]

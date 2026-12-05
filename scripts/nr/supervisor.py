@@ -120,13 +120,15 @@ def main():
                     poses[round(now, 6)] = {"x": x, "z": z, "heading_deg": heading}
                     for message in drain():
                         if message.get("started") == trial_id:
-                            valid = message["applied_noise_std"] == noise and message["rng_state_sha256"] == expected_digest
+                            valid = message["applied_noise_std"] == noise and message[
+                                "rng_state_sha256"] == expected_digest
                             if not valid:
                                 raise RuntimeError("NR trial noise/seed audit failed")
                             config_audit = {"maze": maze, "trial": trial, "yaw_deg": yaw,
-                                "noise_std": noise, "seed": seed, "first_input_rng_matches_seed": valid,
-                                "applied_noise_std": message["applied_noise_std"],
-                                "sample_time": message["sample_time"], "rng_state_sha256": message["rng_state_sha256"]}
+                                            "noise_std": noise, "seed": seed, "first_input_rng_matches_seed": valid,
+                                            "applied_noise_std": message["applied_noise_std"],
+                                            "sample_time": message["sample_time"],
+                                            "rng_state_sha256": message["rng_state_sha256"]}
                         if message.get("trial_id") != trial_id or "row" not in message:
                             continue
                         row = message["row"]

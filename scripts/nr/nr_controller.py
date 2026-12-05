@@ -12,7 +12,6 @@ from pathlib import Path
 
 from scripts.webot import MAX_SPEED, PS_MAX_RANGE, TIME_STEP, WebotRobot
 
-
 SENSOR_FIELDS = ("t", *(f"d{i}" for i in range(8)), "gs0", "gs1", "gs2")
 TURN_SPEED = MAX_SPEED / 3
 MOTOR_SUBSTEPS = 24
@@ -93,15 +92,15 @@ class TmazeSNN:
         )
         turn_pulse = previous["turn_left"] + previous["turn_right"]
         turned = neurons["turned"].step(scale * (
-            1.1 * aligned + 1.1 * turn_pulse - 1.1 + 2.2 * previous["turned"]
+                1.1 * aligned + 1.1 * turn_pulse - 1.1 + 2.2 * previous["turned"]
         ))
         left_turn = neurons["turn_left"].step(scale * (
-            1.2 * junction - 2.0 * memory + 1.2 * previous["turn_left"]
-            - 4.0 * turned - 4.0 * previous["turn_right"]
+                1.2 * junction - 2.0 * memory + 1.2 * previous["turn_left"]
+                - 4.0 * turned - 4.0 * previous["turn_right"]
         ))
         right_turn = neurons["turn_right"].step(scale * (
-            1.2 * junction + 1.2 * memory - 1.2 + 1.2 * previous["turn_right"]
-            - 4.0 * turned - 4.0 * previous["turn_left"]
+                1.2 * junction + 1.2 * memory - 1.2 + 1.2 * previous["turn_right"]
+                - 4.0 * turned - 4.0 * previous["turn_left"]
         ))
         stop = neurons["stop"].step(
             2.5 * (front_close + left_close + right_close - 1.60)
@@ -203,9 +202,10 @@ def run_supervised(threshold: float, motor_gain: float) -> None:
             elif command == "start" and message["trial_id"] == trial_id:
                 running = True
                 emitter.send(json.dumps({"started": trial_id, "sample_time": data["t"],
-                    "applied_noise_std": robot._noise_std,
-                    "rng_state_sha256": hashlib.sha256(
-                        repr(robot._noise_rng.getstate()).encode("ascii")).hexdigest()}).encode("utf-8"))
+                                         "applied_noise_std": robot._noise_std,
+                                         "rng_state_sha256": hashlib.sha256(
+                                             repr(robot._noise_rng.getstate()).encode("ascii")).hexdigest()}).encode(
+                    "utf-8"))
             elif command == "stop":
                 running = False
         if running:

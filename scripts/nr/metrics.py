@@ -53,15 +53,16 @@ def summarise(records, seconds=60.0, trials=10):
                 "total_touch_steps": sum(row["touch_steps"] for row in rows),
                 "total_close_steps": sum(row["close_steps"] for row in rows),
                 "turn_heading_range_deg": [min(headings), max(headings)] if headings else None}
+
     conditions = sorted({(row["yaw_deg"], row["noise_std"]) for row in records})
     return {"trial_seconds": seconds, "trials_per_cell_per_maze": trials,
             "statistics_window": "first_success_or_trial_limit", "time_origin": "first_neural_sensor_sample",
             "noise_seed": "1000 + trial", "mazes": {
-                maze: group([row for row in records if row["maze"] == maze]) for maze in ("A", "B")},
+            maze: group([row for row in records if row["maze"] == maze]) for maze in ("A", "B")},
             "conditions": {f"yaw{yaw:+.1f}_noise{noise:.3f}_{maze}":
-                group([row for row in records if row["maze"] == maze and row["yaw_deg"] == yaw
-                       and row["noise_std"] == noise])
-                for yaw, noise in conditions for maze in ("A", "B")}}
+                               group([row for row in records if row["maze"] == maze and row["yaw_deg"] == yaw
+                                      and row["noise_std"] == noise])
+                           for yaw, noise in conditions for maze in ("A", "B")}}
 
 
 def write_csv(path, rows):
@@ -84,8 +85,8 @@ def main():
             samples = [{key: float(value) for key, value in row.items()} for row in csv.DictReader(handle)]
         trial = int(old["trial"])
         records.append(trial_metrics(samples, old["maze"], trial,
-            float(old.get("yaw_deg", 0)), float(old.get("noise_std", 0)),
-            int(old.get("seed", 1000 + trial)), trace.name))
+                                     float(old.get("yaw_deg", 0)), float(old.get("noise_std", 0)),
+                                     int(old.get("seed", 1000 + trial)), trace.name))
     write_csv(args.directory / "first_success_trials.csv", records)
     cells = len({(row["yaw_deg"], row["noise_std"]) for row in records})
     summary = summarise(records, trials=len(records) // (2 * cells))
