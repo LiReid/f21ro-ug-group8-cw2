@@ -73,9 +73,9 @@ GENE_MAX = 3.0
 def random_genome(rng):
     """Create a random genome with a locomotion- and memory-biased prior.
 
-    * The memory latch starts slightly self-exciting and inhibited
-      (``a=1.2, b=1.0, c=-0.15``): a cue drives it high, white floor keeps it
-      low.
+    * The memory latch starts self-exciting and slightly inhibited
+      (``a ~ N(2.0, 0.10)``, ``b ~ N(1.5, 0.20)``, ``c ~ N(-0.5, 0.10)``): a
+      cue drives it high, white floor keeps it low.
     * The drive bias is 0.5 so newborn controllers move forwards instead of
       sitting still; steering still has to be evolved.
     """

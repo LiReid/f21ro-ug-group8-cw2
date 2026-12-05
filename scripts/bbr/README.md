@@ -163,3 +163,82 @@ supplied world files are not modified.
 
 Validated in Webots R2023b with the original saved pose: T-maze A reaches the
 left arm (`x ≈ -0.357 m`), T-maze B reaches the right arm (`x ≈ +0.362 m`).
+
+## Evaluation harness (perturbation protocol)
+
+`supervisor.py` runs one 60 s trial and `evaluate.py` drives a batch.  BBR is
+a persistent behaviour state machine with no reset handshake, so **every trial
+runs in its own Webots process**; the batch runner builds a temporary project
+from `worlds/er_tmaze.wbt` and changes only the two controller names and the
+supervisor `controllerArgs` (geometry, start pose and mark position untouched).
+
+Protocol, aligned with ER/NR:
+
+* reset to translation `[0.007, 0, 0.35]` and rotation `Ry(yaw) · R0` about the
+  world +Y axis; mark at `y = -0.10` (A, hidden) or `y = -0.0249` (B);
+* perturbation via `{"type": "config", "noise": <fraction of full scale>,
+  "seed": 1000 + trial}`, re-sent every trial;
+* at most 60 s; success is the first pose with `side*x >= 0.30` and
+  `-0.40 <= z <= -0.05`; the trial stops there, and path length is integrated
+  up to that pose;
+* same yaw grid as ER: `-10, -5, 0, 5, 10` at noise `0 / 0.02`, noise `0.05`
+  at yaw 0, and yaw `±15` with no noise.
+
+Commands (from the repository root):
+
+```
+python scripts/bbr/evaluate.py --mazes A,B --trials 10 --yaw-list=0 --noise-list=0 --out results/bbr/eval_standard
+python scripts/bbr/evaluate.py --mazes A,B --trials 3 --yaw-list=-10,-5,0,5,10 --noise-list=0,0.02 --out results/bbr/eval_robust
+python scripts/bbr/evaluate.py --mazes A,B --trials 5 --yaw-list=0 --noise-list=0.05 --out results/bbr/eval_noise05
+python scripts/bbr/evaluate.py --mazes A,B --trials 3 --yaw-list=-15,15 --noise-list=0 --out results/bbr/eval_yaw15
+```
+
+### Measurement notes
+
+* **Contact statistics.** The generated robot shim subclasses `WebotRobot`
+  (no controller code change) and sends a `bbr_stats` message every control
+  step with the cumulative `touch >= 2500` and `close >= 1000` counts plus the
+  `noise`/`seed` it actually applied.  The supervisor keeps the last packet it
+  has received, so the reported touch count is the one **one control step
+  (32 ms) before** the success pose at worst -- it is a sampled count, not a
+  frame-exact synchronisation.
+* **Clock.** BBR's elapsed time starts at `t = 0` of the simulation and
+  therefore includes the controller's 0.2 s `STARTUP_TIME`; ER and NR start
+  their clocks after their `start` handshake, so the three clocks differ by
+  roughly 0.2 s.
+* **Data.** `results/bbr/eval_*/eval_trials.csv` holds one row per trial and
+  `summary.json` the per-condition and overall aggregates (`complete`,
+  `expected_trials`, `collected_trials` and `failures` are part of the file;
+  an incomplete batch exits non-zero).
+
+## Results
+
+Every number below is from the Webots runs above; the combined table is
+`results/bbr/summary.csv` and the per-trial rows are in
+`results/bbr/eval_*/eval_trials.csv`.
+
+| Condition | Trials / maze | A success | B success | A time (s) | B time (s) | A path (m) | B path (m) | A touch / trial | B touch / trial | A close / trial | B close / trial |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| standard | 10 | 100% | 100% | 30.592 ± 0.000 | 30.560 ± 0.000 | 0.81588 | 0.80182 | 0 | 0 | 0 | 0 |
+| yaw ±10°, noise 0–0.02 | 30 | 96.7% (29/30) | 100% | 30.637 ± 0.090 | 30.513 ± 0.144 | 0.81710 | 0.80062 | 0 | 0 | 0 | 0 |
+| noise 0.05 | 5 | 100% | 100% | 30.592 ± 0.099 | 30.330 ± 0.121 | 0.81588 | 0.79761 | 0 | 0 | 0 | 18.8 |
+| yaw ±15° | 6 | 100% | 100% | 30.784 ± 0.210 | 30.704 ± 0.158 | 0.81617 | 0.80103 | 0 | 0 | 0 | 0 |
+
+**Standard-condition SD.** The SD is exactly zero because every trial runs in
+its own Webots process from the same initial state: all ten maze-A trials
+reproduce 30.592 s / 0.81588 m and all ten maze-B trials 30.560 s / 0.80182 m.
+The standard row therefore has no sampling spread; the perturbation rows do,
+because yaw and sensor noise differ between trials.
+
+**The one failure.** Maze A, yaw −5°, noise 0.02, seed 1001: the robot turned
+into the right arm (`wrong_turn = true`), reached `(+0.363, −0.155)`, ran the
+full 60 s (1875 steps) and was recorded as `success = false` with path
+0.86166 m and no contact.  The other two seeds in the same cell
+(`A_y-5.0_n0.020`, n=3) succeed, so that cell is 2/3.  The row is kept exactly
+as measured; no parameter was retuned and no trial was removed.
+
+**Contact statistics.** `touch` (raw proximity ≥ 2500) is 0 in every trial;
+`close` (raw ≥ 1000) is non-zero only on maze B at noise 0.05, averaging 18.8
+steps per trial, i.e. 18.8 × 32 ms ≈ 0.6 s within 1–2 cm of a wall.
+
+

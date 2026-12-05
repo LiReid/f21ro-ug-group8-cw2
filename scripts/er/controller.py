@@ -15,6 +15,9 @@ Communication protocol (strings over the e-puck emitter/receiver)
 -----------------------------------------------------------------
 supervisor -> robot
     ``config <noise_std> <seed>``  sensor-noise perturbation for this trial
+                                   (plain text, or the JSON form accepted by
+                                   the shared evaluator, see
+                                   ``scripts/webot/README.md``)
     ``genes <id> <gene> <gene> ...``
     ``start <id>``
     ``stop``
@@ -37,7 +40,8 @@ import sys
 from pathlib import Path
 
 from .network import HIDDEN_UNITS, MAX_SPEED, MemoryController, genome_from_dict
-from .sensors import TOUCH_RAW, CLOSE_RAW, sensor_vector
+from .sensors import TOUCH_RAW, CLOSE_RAW, sensor_vector_noisy
+from scripts.webot.messages import parse_config  # shared config-message parser
 
 TIME_STEP = 32
 STATS_EVERY = 2
@@ -112,6 +116,13 @@ class ERController:
         self.emitter.send(text.encode("utf-8"))
 
     def _handle_message(self, message):
+        # The shared evaluator may send the perturbation as JSON, the ER
+        # supervisor as plain text; accept both with the shared parser.
+        config = parse_config(message)
+        if config is not None:
+            self.noise_std = max(0.0, config[0])
+            self.noise_rng = random.Random(config[1])
+            return
         parts = message.split()
         if not parts:
             return
@@ -145,10 +156,8 @@ class ERController:
     def _read_inputs(self):
         ground_raw = [sensor.getValue() for sensor in self.ground]
         proximity_raw = [sensor.getValue() for sensor in self.proximity]
-        values = sensor_vector(ground_raw, proximity_raw)
-        if self.noise_std > 0.0:
-            values = [clamp(value + self.noise_rng.gauss(0.0, self.noise_std), 0.0, 1.0)
-                      for value in values]
+        values = sensor_vector_noisy(ground_raw, proximity_raw,
+                                     self.noise_std, self.noise_rng)
         return values, proximity_raw
 
     def _update_stats(self, proximity_raw, left, right):

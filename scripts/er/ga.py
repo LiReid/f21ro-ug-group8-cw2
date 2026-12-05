@@ -57,7 +57,7 @@ def tournament(population, rng, size=TOURNAMENT_SIZE):
 
 
 def crossover(parent_a, parent_b, rng):
-    """One-point crossover, as in Lab 4 (crossover point in the middle)."""
+    """One-point crossover with a uniformly random cut point (Lab 4 style)."""
     if len(parent_a) < 2 or rng.random() >= CROSSOVER_RATE:
         return list(parent_a)
     point = rng.randrange(1, len(parent_a))

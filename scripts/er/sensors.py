@@ -7,12 +7,15 @@ normalisations are used:
 * proximity sensors: raw value -> distance (lookup table) -> closeness in
   [0, 1], where 1.0 means "touching the wall".
 
-The proximity lookup table is copied from the F21RO Lab 4 / group helper
-``scripts/webot`` module so the ER controller uses exactly the same sensor
-interpretation as the BBR and NR controllers.
+The proximity lookup table is kept identical to the F21RO Lab 4 group helper
+``scripts/webot`` module, and the perturbation model ``apply_noise`` is
+imported from it, so the ER controller uses exactly the same sensor
+interpretation and sensor noise as the BBR and NR controllers.
 """
 
 from __future__ import annotations
+
+from scripts.webot.sensors import apply_noise  # canonical perturbation model
 
 # Ground sensor calibration measured in the supplied Webots world:
 # white floor ~= 845-980, black mark ~= 300.
@@ -69,4 +72,19 @@ def sensor_vector(ground_raw, proximity_raw):
     """
     values = [ground_cue(raw) for raw in ground_raw]
     values.extend(closeness(raw_to_distance(raw)) for raw in proximity_raw)
+    return values
+
+
+def sensor_vector_noisy(ground_raw, proximity_raw, noise_std, rng):
+    """``sensor_vector`` with the shared physical-domain sensor noise.
+
+    The noise is added before normalisation -- to the raw ground counts and to
+    the distance in metres -- exactly as ``scripts.webot.sensors.apply_noise``
+    does, so ER, BBR and NR share one perturbation model.  Draw order is fixed
+    (gs0..gs2, then d0..d7) and ``noise_std == 0`` draws nothing.
+    """
+    distances = [raw_to_distance(raw) for raw in proximity_raw]
+    ground_raw, distances = apply_noise(ground_raw, distances, noise_std, rng)
+    values = [ground_cue(raw) for raw in ground_raw]
+    values.extend(closeness(distance) for distance in distances)
     return values
