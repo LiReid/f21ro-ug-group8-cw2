@@ -96,20 +96,6 @@ def side_distance(data: dict, side: str) -> float:
     return data[SIDE_SENSOR[side]]
 
 
-def near_side(data: dict) -> Optional[str]:
-    """The side with the smaller distance, or None if there is no comparison.
-
-    This is the *sign* of the sensor expression ``d5 - d2``: negative means
-    the left wall is nearer, positive means the right wall is nearer.  If one
-    side is open there is no meaningful comparison, so ``None`` is returned.
-    """
-    d_left = data["d5"]
-    d_right = data["d2"]
-    if d_left >= SIDE_OPEN or d_right >= SIDE_OPEN:
-        return None
-    return LEFT if d_left < d_right else RIGHT
-
-
 def black_detected(data: dict) -> bool:
     """True while the black floor mark is under the ground sensors.
 
@@ -117,7 +103,7 @@ def black_detected(data: dict) -> bool:
     report all three ground sensors as zero before they are initialised.
     """
     readings = (data["gs0"], data["gs1"], data["gs2"])
-    return bool(min(readings) < BLACK_THRESHOLD and sum(readings) > BLACK_MIN_SUM)
+    return bool((min(readings) < BLACK_THRESHOLD) and (sum(readings) > BLACK_MIN_SUM))
 
 
 # base class
@@ -127,38 +113,37 @@ class Action:
         self.priority = priority
 
     def update(self, data: dict) -> None:
-        # Called every step for every action, even while it is suppressed.
+        # called every step for every action, even while it is suppressed.
         pass
 
     def activation(self, data: dict) -> float:
+        # calculate the activation by using senser data
         return 0.0
 
     def enter(self, data: dict) -> None:
-        # Called once when this action takes control.
+        # called once when this action takes control.
         pass
 
     def step(self, data: dict) -> Tuple[float, float]:
+        # excute the action, return motor command [left, right]
         return 0.0, 0.0
-
-    def exit(self) -> None:
-        # Called once when a higher-priority action takes over.
-        pass
 
 
 class ActionManager:
-    def __init__(self, actions: list, sense: Callable[[], Optional[dict]],
-                 actuate: Callable[[float, float], None]):
-        self.actions = sorted(actions, key=lambda action: action.priority, reverse=True)
+    def __init__(self, actions: list, sense: Callable[[], Optional[dict]], actuate: Callable[[float, float], None]):
+        self.actions = sorted(actions, key=lambda action: action.priority, reverse=True)  # [3,2,1]
         self.sense = sense
         self.actuate = actuate
         self.current: Optional[Action] = None
 
+    # SELECT * FROM actions WHERE activation > 0.5 ORDER BY priority DESC LIMIT 1;
     def select(self, data: dict) -> Action:
         for action in self.actions:
             if action.activation(data) > 0.5:
                 return action
         return self.actions[-1]  # IDLE
 
+    # one step(select and excute the action)
     def tick(self, data: dict) -> Tuple[float, float]:
         for action in self.actions:
             action.update(data)
@@ -171,6 +156,7 @@ class ActionManager:
             self.current = action
         return action.step(data)
 
+    # main loop
     def run(self) -> None:
         started = False
         for data in iter(self.sense, None):  # sense() returns None at shutdown
@@ -183,14 +169,8 @@ class ActionManager:
             self.actuate(left, right)
 
 
+# change the initial pose and make the left wall closer
 class StartAction(Action):
-    """Remove the dependence on the initial pose.
-
-    Rotate left until the robot faces up the stem, then lean left until the
-    left wall is clearly nearer.  ``phase`` only records start-up progress; it
-    carries no marker or turn information.
-    """
-
     ROTATE = "rotate"
     LEAN = "lean"
     DONE = "done"
@@ -215,14 +195,8 @@ class StartAction(Action):
         return START_LEAN_LEFT, START_LEAN_RIGHT
 
 
+# follow the closer side with a PD controller
 class FollowAction(Action):
-    """PD wall following along one fixed side.
-
-    The follower on the nearer side is active.  Without a usable comparison
-    (opening / T-junction) the activation persists and the robot drives
-    straight on.
-    """
-
     def __init__(self, side: str, active: bool):
         super().__init__(f"FOLLOW_{side.upper()}", 20)
         self.side = side
@@ -232,24 +206,33 @@ class FollowAction(Action):
         self.filtered_derivative = 0.0
 
     def update(self, data: dict) -> None:
-        nearer = near_side(data)
+        nearer = self.near_side(data)
         if nearer is not None:
             self.active = nearer == self.side
 
     def activation(self, data: dict) -> float:
         return 1.0 if self.active else 0.0
 
-    def _reset(self, error: float, now: float) -> None:
+    # reset PD controller
+    def reset(self, error: float, now: float) -> None:
         self.previous_error = error
         self.previous_time = now
         self.filtered_derivative = 0.0
 
     def enter(self, data: dict) -> None:
-        self._reset(side_distance(data, self.side) - FOLLOW_TARGET, data["t"])
+        self.reset(side_distance(data, self.side) - FOLLOW_TARGET, data["t"])
+
+    @staticmethod  # return LEFT/RIGHT/NONE use d2 and d5
+    def near_side(data: dict) -> Optional[str]:
+        d_left = data["d5"]
+        d_right = data["d2"]
+        if d_left >= SIDE_OPEN or d_right >= SIDE_OPEN:  # out of range
+            return None
+        return LEFT if d_left < d_right else RIGHT
 
     def step(self, data: dict) -> Tuple[float, float]:
-        if near_side(data) is None:
-            self._reset(0.0, data["t"])
+        if self.near_side(data) is None:
+            self.reset(0.0, data["t"])
             return BASE_SPEED, BASE_SPEED
 
         error = side_distance(data, self.side) - FOLLOW_TARGET
@@ -261,8 +244,8 @@ class FollowAction(Action):
         self.previous_error = error
         self.previous_time = now
 
-        correction = clamp(FOLLOW_KP * error + FOLLOW_KD * self.filtered_derivative,
-                           -0.9 * BASE_SPEED, 0.9 * BASE_SPEED)
+        correction = clamp(FOLLOW_KP * error + FOLLOW_KD * self.filtered_derivative, -0.9 * BASE_SPEED,
+                           0.9 * BASE_SPEED)
         if self.side == LEFT:
             left = BASE_SPEED - correction
             right = BASE_SPEED + correction
@@ -272,15 +255,10 @@ class FollowAction(Action):
         return clamp(left, 0.0, MAX_SPEED), clamp(right, 0.0, MAX_SPEED)
 
 
+# black mark -> make the right-hand wall the nearer wall
+# in some case this action still active after the marker has been passed
+# also use PD control
 class SeekRightAction(Action):
-    """Black mark -> make the right-hand wall the nearer wall.
-
-    This is a persistent behaviour: it stays active after the mark has been
-    passed until the right wall is actually closer than the left one.  It does
-    not set a "turn right" flag; the ordinary wall-following behaviour simply
-    sees a nearer right wall afterwards.
-    """
-
     def __init__(self):
         super().__init__("SEEK_RIGHT_WALL", 60)
         self.seeking = False
@@ -293,11 +271,9 @@ class SeekRightAction(Action):
         if self.seeking:
             if data["d2"] < SEEK_TARGET + 0.004:
                 self.reached = True
-            if (self.reached
-                    and not black_detected(data)
-                    and data["d2"] + SEEK_HANDOFF_MARGIN < data["d5"]):
+            if self.reached and not black_detected(data) and data["d2"] + SEEK_HANDOFF_MARGIN < data["d5"]:
                 self.seeking = False
-                print("[bbr] seek complete -> right wall is nearer", flush=True)
+                print("[bbr] seek finish(right wall is nearer)", flush=True)
                 return 0.0
             return 1.0
         if black_detected(data):
@@ -320,21 +296,15 @@ class SeekRightAction(Action):
         self.previous_error = error
         self.previous_time = now
 
-        correction = clamp(SEEK_KP * error + SEEK_KD * self.filtered_derivative,
-                           -0.6 * SEEK_SPEED, 0.6 * SEEK_SPEED)
+        correction = clamp(SEEK_KP * error + SEEK_KD * self.filtered_derivative, -0.6 * SEEK_SPEED, 0.6 * SEEK_SPEED)
         # Turning right means the left wheel is faster than the right one.
         left = SEEK_SPEED + correction
         right = SEEK_SPEED - correction
         return clamp(left, 0.0, MAX_SPEED), clamp(right, 0.0, MAX_SPEED)
 
 
+# turn 90 deg according to which side is closer.
 class TurnAction(Action):
-    """Junction procedure: advance into the crossbar, then rotate 90 deg.
-
-    There is one instance per direction.  It is enabled by the follower of the
-    same side and inhibited while the opposite turn is running.
-    """
-
     ADVANCE = "advance"
     ROTATE = "rotate"
     DONE = "done"
@@ -350,16 +320,15 @@ class TurnAction(Action):
     def running(self) -> bool:
         return self.phase != self.DONE
 
-    def _junction_ahead(self, data: dict) -> bool:
-        return (front_distance(data) < FRONT_BLOCK
-                and side_distance(data, LEFT) >= SIDE_OPEN
+    def junction_ahead(self, data: dict) -> bool:
+        return (front_distance(data) < FRONT_BLOCK and side_distance(data, LEFT) >= SIDE_OPEN
                 and side_distance(data, RIGHT) >= SIDE_OPEN)
 
     def activation(self, data: dict) -> float:
         if self.running:
             return 1.0
         inhibited = self.rival is not None and self.rival.running
-        if self.follower.active and not inhibited and self._junction_ahead(data):
+        if self.follower.active and not inhibited and self.junction_ahead(data):
             self.phase = self.ADVANCE
             self.started_at = data["t"]
             return 1.0
@@ -387,9 +356,8 @@ class TurnAction(Action):
         return 0.0, 0.0
 
 
+# in the end of arm, front and both sides are blocked
 class StopAction(Action):
-    """End of an arm: front and both sides are blocked.  Latches."""
-
     def __init__(self):
         super().__init__("STOP", 50)
         self.stopped = False
@@ -397,17 +365,15 @@ class StopAction(Action):
     def activation(self, data: dict) -> float:
         if self.stopped:
             return 1.0
-        # A flat wall straight ahead gives two similar front readings.  During
-        # a diagonal approach to a side wall the two readings differ a lot, so
-        # this avoids stopping while the robot is still steering to a wall.
+        # a flat wall straight ahead gives two similar front readings
+        # during a diagonal approach to a side wall the two readings differ a lot
+        # so this avoids stopping while the robot is still steering to a wall.
         front_left = data["d7"]
         front_right = data["d0"]
-        flat_and_close = (front_left < STOP_FRONT
-                          and front_right < STOP_FRONT
+        flat_and_close = (front_left < STOP_FRONT and front_right < STOP_FRONT
                           and abs(front_left - front_right) < STOP_FRONT_BALANCE)
         very_close = front_left < STOP_HARD_FRONT and front_right < STOP_HARD_FRONT
-        if ((flat_and_close or very_close)
-                and side_distance(data, LEFT) < STOP_SIDE
+        if ((flat_and_close or very_close) and side_distance(data, LEFT) < STOP_SIDE
                 and side_distance(data, RIGHT) < STOP_SIDE):
             self.stopped = True
             print(f"[bbr] stop: front=({front_left:.3f},{front_right:.3f}) "
@@ -419,6 +385,7 @@ class StopAction(Action):
         return 0.0, 0.0
 
 
+# default action
 class IdleAction(Action):
     def __init__(self):
         super().__init__("IDLE", -1)
