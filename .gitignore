@@ -23,7 +23,7 @@ Thumbs.db
 controllers/*/runtime.ini
 
 # Local coursework documents
-/docs/
+# /docs/
 
 # temp workspace
 _tmp/

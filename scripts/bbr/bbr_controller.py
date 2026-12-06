@@ -128,6 +128,10 @@ class Action:
         # excute the action, return motor command [left, right]
         return 0.0, 0.0
 
+    def exit(self) -> None:
+        # called once when another action takes over.
+        pass
+
 
 class ActionManager:
     def __init__(self, actions: list, sense: Callable[[], Optional[dict]], actuate: Callable[[float, float], None]):

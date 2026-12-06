@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1400" viewBox="0 0 1800 1400" role="img" aria-labelledby="title desc">
+  <title id="title">BBR：T 型迷宫中的行为分布</title>
+  <desc id="desc">左侧为 T 型迷宫俯视示意图，蓝色实线表示无黑标记时沿左墙并左转，橙色虚线表示有黑标记时先靠右墙再右转。右侧连线解释起点 START、下方走廊 FOLLOW_LEFT、黑标记 SEEK_RIGHT_WALL、靠右后的 FOLLOW_RIGHT、T 口 TURN_LEFT 或 TURN_RIGHT、横臂 FOLLOW_LEFT 或 FOLLOW_RIGHT、尽头 STOP。图形不按实际比例绘制。</desc>
+  <defs>
+    <style>
+      text { font-family: 'Microsoft YaHei', 'Noto Sans CJK SC', 'PingFang SC', sans-serif; fill: #223449; }
+      .title { font-size: 46px; font-weight: 700; }
+      .section { font-size: 26px; font-weight: 700; }
+      .body { font-size: 22px; }
+      .small { font-size: 20px; fill: #536579; }
+      .tiny { font-size: 18px; fill: #536579; }
+      .location { font-size: 19px; font-weight: 700; }
+      .action { font-family: Consolas, 'DejaVu Sans Mono', monospace; font-size: 25px; font-weight: 700; }
+      .priority { font-size: 18px; font-weight: 700; text-anchor: end; }
+      .leader { fill: none; stroke: #9aaab8; stroke-width: 2; stroke-dasharray: 5 5; }
+      .route-a { fill: none; stroke: #417fb8; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+      .route-b { fill: none; stroke: #d1912d; stroke-width: 8; stroke-dasharray: 15 12; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+    <marker id="blue-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#417fb8"/></marker>
+    <marker id="amber-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#d1912d"/></marker>
+    <marker id="teal-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#16867d"/></marker>
+  </defs>
+
+  <rect width="1800" height="1400" fill="#f4f7fa"/>
+  <rect x="56" y="48" width="8" height="76" rx="4" fill="#16867d"/>
+  <text x="84" y="88" class="title">BBR · 走到哪里，哪个行为接管？</text>
+  <text x="86" y="126" class="body" fill="#536579">左侧看位置与路线，右侧看对应行动。机器人从底部出发，向上到达 T 口。</text>
+  <rect x="1454" y="62" width="290" height="46" rx="23" fill="#e0efec"/>
+  <text x="1599" y="92" class="location" text-anchor="middle" fill="#166e67">T 型迷宫 · 行为位置导览</text>
+
+  <!-- Top-down maze. Geometry and paths are explanatory, not to scale. -->
+  <rect x="56" y="174" width="844" height="1020" rx="20" fill="#fff" stroke="#dce4eb" stroke-width="1.5"/>
+  <text x="82" y="216" class="section">T-maze 俯视示意</text>
+  <text x="874" y="215" class="tiny" text-anchor="end">位置 / 路线均为示意，不按比例</text>
+  <path d="M 84 249 H 132" class="route-a"/>
+  <text x="146" y="256" class="small" fill="#386da6">A：无标记 → 左臂</text>
+  <path d="M 478 249 H 526" class="route-b"/>
+  <text x="540" y="256" class="small" fill="#946619">B：有标记 → 右臂</text>
+
+  <path d="M 108 300 H 832 V 500 H 590 V 1140 H 350 V 500 H 108 Z" fill="#f7fafc" stroke="#344b5e" stroke-width="12" stroke-linejoin="round"/>
+  <!-- Spatial highlights: turn area, side corridors, black cue and start. -->
+  <rect x="357" y="307" width="226" height="202" rx="13" fill="#efeaf7" fill-opacity="0.8"/>
+  <path d="M 357 500 H 583" fill="none" stroke="#aa92cd" stroke-width="2" stroke-dasharray="6 6"/>
+  <rect x="357" y="594" width="226" height="142" rx="10" fill="#edf4fb"/>
+  <rect x="357" y="890" width="226" height="112" rx="10" fill="#edf4fb"/>
+  <rect x="357" y="788" width="226" height="56" rx="2" fill="#26313c"/>
+  <rect x="357" y="1048" width="226" height="85" rx="10" fill="#e6f2ef"/>
+
+  <!-- A stays on the left. B shifts right only at the cue. -->
+  <path d="M 400 1032 V 415 Q 400 380 365 380 H 161" class="route-a" marker-end="url(#blue-arrow)"/>
+  <path d="M 416 1032 V 855 C 416 808 540 804 540 748 V 415 Q 540 380 575 380 H 777" class="route-b" marker-end="url(#amber-arrow)"/>
+  <!-- Direction arrows distinguish travel from annotation leaders. -->
+  <path d="M 400 984 V 934" class="route-a" marker-end="url(#blue-arrow)"/>
+  <path d="M 400 707 V 648" class="route-a" marker-end="url(#blue-arrow)"/>
+  <path d="M 540 707 V 648" class="route-b" marker-end="url(#amber-arrow)"/>
+  <path d="M 317 380 H 265" class="route-a" marker-end="url(#blue-arrow)"/>
+  <path d="M 630 380 H 686" class="route-b" marker-end="url(#amber-arrow)"/>
+  <rect x="134" y="365" width="27" height="30" rx="5" fill="#b95d5a"/>
+  <rect x="779" y="365" width="27" height="30" rx="5" fill="#b95d5a"/>
+  <text x="148" y="343" class="location" text-anchor="middle" fill="#a34d4b">STOP</text>
+  <text x="792" y="343" class="location" text-anchor="middle" fill="#a34d4b">STOP</text>
+
+  <text x="470" y="344" class="location" text-anchor="middle" fill="#70529c">T 口</text>
+  <text x="240" y="455" class="body" text-anchor="middle">左横臂</text>
+  <text x="700" y="455" class="body" text-anchor="middle">右横臂</text>
+  <text x="325" y="560" class="tiny" text-anchor="end">T 口：侧墙读数消失</text>
+  <text x="325" y="587" class="tiny" text-anchor="end">保持 follower 激活</text>
+  <text x="330" y="691" class="small" text-anchor="end" fill="#386da6">A 继续沿左墙</text>
+  <text x="620" y="718" class="small" fill="#946619">B 已靠右墙</text>
+  <text x="325" y="811" class="location" text-anchor="end">黑色地面标记</text>
+  <text x="325" y="841" class="tiny" text-anchor="end">仅迷宫 B 存在</text>
+  <path d="M 330 817 H 348" class="leader"/>
+  <text x="325" y="953" class="small" text-anchor="end">下方直廊</text>
+  <text x="620" y="987" class="tiny">先沿左墙向上走</text>
+
+  <!-- Start pose and initial left lean. -->
+  <circle cx="470" cy="1094" r="26" fill="#fff" stroke="#16867d" stroke-width="3"/>
+  <circle cx="470" cy="1094" r="6" fill="#16867d"/>
+  <path d="M 475 1094 H 492" fill="none" stroke="#16867d" stroke-width="4" marker-end="url(#teal-arrow)"/>
+  <path d="M 469 1061 C 448 1045 400 1078 400 1034" fill="none" stroke="#16867d" stroke-width="4" marker-end="url(#teal-arrow)"/>
+  <text x="325" y="1099" class="location" text-anchor="end" fill="#166e67">起点</text>
+  <text x="620" y="1122" class="tiny">对准走廊，再向左靠</text>
+
+  <!-- Spatial leaders: read their corresponding locations, not sequence. -->
+  <path d="M 808 380 H 860 V 270 H 930" class="leader"/>
+  <circle cx="808" cy="380" r="6" fill="#b95d5a"/>
+  <path d="M 737 438 H 890 V 406 H 930" class="leader"/>
+  <circle cx="737" cy="438" r="6" fill="#4f81b9"/>
+  <path d="M 576 538 H 930" class="leader"/>
+  <circle cx="576" cy="538" r="6" fill="#7961b0"/>
+  <path d="M 550 674 H 930" class="leader"/>
+  <circle cx="550" cy="674" r="6" fill="#4f81b9"/>
+  <path d="M 570 810 H 930" class="leader"/>
+  <circle cx="570" cy="810" r="6" fill="#c28c2e"/>
+  <path d="M 430 946 H 930" class="leader"/>
+  <circle cx="430" cy="946" r="6" fill="#4f81b9"/>
+  <path d="M 503 1082 H 930" class="leader"/>
+  <circle cx="503" cy="1082" r="6" fill="#16867d"/>
+
+  <!-- Right-hand location/action callouts, spatially aligned with the maze. -->
+  <rect x="930" y="210" width="814" height="120" rx="15" fill="#fff" stroke="#e4d6d5" stroke-width="1.5"/>
+  <rect x="930" y="228" width="6" height="84" rx="3" fill="#c56a68"/>
+  <text x="958" y="238" class="location" fill="#a34d4b">横臂尽头 · 前方与两侧都近</text>
+  <text x="1718" y="238" class="priority" fill="#a34d4b">优先级 50</text>
+  <text x="958" y="270" class="action" fill="#a34d4b">STOP</text>
+  <text x="958" y="298" class="small">检测到末端条件后锁存停车，左右轮速为 0。</text>
+  <text x="958" y="320" class="tiny">两前距均近且接近平墙，或均极近；同时要求左右侧墙都近。</text>
+
+  <rect x="930" y="346" width="814" height="120" rx="15" fill="#fff" stroke="#dce4eb" stroke-width="1.5"/>
+  <rect x="930" y="364" width="6" height="84" rx="3" fill="#4f81b9"/>
+  <text x="958" y="374" class="location" fill="#386da6">转弯后 · 沿横臂继续前进</text>
+  <text x="1718" y="374" class="priority" fill="#386da6">优先级 20</text>
+  <text x="958" y="406" class="action" fill="#386da6">FOLLOW_LEFT / FOLLOW_RIGHT</text>
+  <text x="958" y="434" class="small">重新比较左右墙，选择更近的一侧，用 PD 沿墙行驶。</text>
+  <text x="958" y="456" class="tiny">进入左臂或右臂后，follower 仍可切换；不固定沿同一侧墙。</text>
+
+  <rect x="930" y="482" width="814" height="120" rx="15" fill="#fff" stroke="#e1d9ee" stroke-width="1.5"/>
+  <rect x="930" y="500" width="6" height="84" rx="3" fill="#7961b0"/>
+  <text x="958" y="510" class="location" fill="#70529c">T 口 · 前方有墙，左右都开阔</text>
+  <text x="1718" y="510" class="priority" fill="#70529c">右 121 / 左 120</text>
+  <text x="958" y="542" class="action" fill="#70529c">TURN_LEFT / TURN_RIGHT</text>
+  <text x="958" y="570" class="small">由当前激活的 follower 决定方向：左激活左转，右激活右转。</text>
+  <text x="958" y="592" class="tiny">先前进到合适位置，再原地转约 90°；两个转向行为互相抑制。</text>
+
+  <rect x="930" y="618" width="814" height="120" rx="15" fill="#fff" stroke="#dce4eb" stroke-width="1.5"/>
+  <rect x="930" y="636" width="6" height="84" rx="3" fill="#4f81b9"/>
+  <text x="958" y="646" class="location" fill="#386da6">靠右完成后 · 上方直廊</text>
+  <text x="1718" y="646" class="priority" fill="#386da6">优先级 20</text>
+  <text x="958" y="678" class="action" fill="#386da6">B: FOLLOW_RIGHT   A: FOLLOW_LEFT</text>
+  <text x="958" y="706" class="small">B 的右墙更近，改沿右墙；A 未见黑标记，继续沿左墙。</text>
+  <text x="958" y="728" class="tiny">到开口处无法比较两侧时，保留原 follower 激活状态并直行。</text>
+
+  <rect x="930" y="754" width="814" height="120" rx="15" fill="#fff" stroke="#eadfc9" stroke-width="1.5"/>
+  <rect x="930" y="772" width="6" height="84" rx="3" fill="#c28c2e"/>
+  <text x="958" y="782" class="location" fill="#946619">黑标记处 · 仅 B 触发</text>
+  <text x="1718" y="782" class="priority" fill="#946619">优先级 60</text>
+  <text x="958" y="814" class="action" fill="#946619">SEEK_RIGHT_WALL</text>
+  <text x="958" y="842" class="small">地面检测到黑色 → 低速向右墙靠，目标侧距 16 mm。</text>
+  <text x="958" y="864" class="tiny">曾靠近右墙、标记消失且右墙明显更近后退出；A 直接继续沿左墙。</text>
+
+  <rect x="930" y="890" width="814" height="120" rx="15" fill="#fff" stroke="#dce4eb" stroke-width="1.5"/>
+  <rect x="930" y="908" width="6" height="84" rx="3" fill="#4f81b9"/>
+  <text x="958" y="918" class="location" fill="#386da6">起步后 · 下方直廊</text>
+  <text x="1718" y="918" class="priority" fill="#386da6">优先级 20</text>
+  <text x="958" y="950" class="action" fill="#386da6">FOLLOW_LEFT</text>
+  <text x="958" y="978" class="small">START 已使左墙更近，因此先激活左沿墙行为。</text>
+  <text x="958" y="1000" class="tiny">PD 调节左右轮速，保持约 21 mm 侧距，向 T 口前进。</text>
+
+  <rect x="930" y="1026" width="814" height="120" rx="15" fill="#fff" stroke="#cfe4de" stroke-width="1.5"/>
+  <rect x="930" y="1044" width="6" height="84" rx="3" fill="#16867d"/>
+  <text x="958" y="1054" class="location" fill="#166e67">底部起点 · 先调整朝向与位置</text>
+  <text x="1718" y="1054" class="priority" fill="#166e67">优先级 200</text>
+  <text x="958" y="1086" class="action" fill="#166e67">START</text>
+  <text x="958" y="1114" class="small">原地左转对准走廊，再向左靠，让左墙明显更近。</text>
+  <text x="958" y="1136" class="tiny">完成后永久退出，将控制权交给后续行为。</text>
+
+  <text x="932" y="1185" class="tiny">右侧连线只标注位置；行为按传感器与优先级触发，不依赖地图坐标。</text>
+
+  <!-- A compact mechanism note, without repeating the full priority table. -->
+  <rect x="56" y="1220" width="1688" height="118" rx="18" fill="#20374c"/>
+  <text x="82" y="1256" class="location" fill="#fff" style="fill:#fff">讲给组员的关键一句</text>
+  <text x="82" y="1290" class="body" fill="#fff" style="fill:#fff">黑标记先改变机器人的横向位置，右墙变近后激活 FOLLOW_RIGHT；到 T 口时，持续激活的 follower 再启用右转。</text>
+  <text x="82" y="1320" class="small" fill="#c7d6e4" style="fill:#c7d6e4">每个控制步都重新仲裁，数值越大优先级越高。IDLE（−1）仅作零轮速兜底，没有特定的迷宫位置。</text>
+  <text x="58" y="1374" class="tiny">源码依据：scripts/bbr/bbr_controller.py · 正常任务流程示意，参数与完整触发条件见 behaviour_overview.svg</text>
+  <text x="1742" y="1374" class="tiny" text-anchor="end">BBR / T-maze behaviour map</text>
+</svg>
