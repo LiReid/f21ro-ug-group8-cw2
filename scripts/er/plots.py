@@ -7,6 +7,9 @@ unaffected by the sensor-noise model: ``evolution.png`` from the training
 history, ``trajectories.png`` and ``memory.png`` from the deep-zone traces in
 ``results/er/eval_deep``, and ``metrics.png`` from the ``standard`` rows of
 ``results/er/summary.csv``.  ``network.png`` is the architecture diagram.
+
+Optional local dependencies belong in ``_tmp/pylibs-<cache_tag>`` (for example
+``_tmp/pylibs-cpython-314``), never in a shared cross-version package directory.
 """
 
 import csv
@@ -15,11 +18,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
+# Binary dependencies such as NumPy must match the running interpreter.  The
+# old _tmp/pylibs copy contains CPython 3.11 extensions and fails on Python 3.14.
+LOCAL_LIBS = ROOT / "_tmp" / f"pylibs-{sys.implementation.cache_tag}"
+if LOCAL_LIBS.is_dir():
+    sys.path.append(str(LOCAL_LIBS))
+
 try:
     import matplotlib
-except ImportError:  # optional development copy, see scripts/er/README.md
-    sys.path.insert(0, str(ROOT / "_tmp" / "pylibs"))
-    import matplotlib
+except ImportError as exc:
+    raise SystemExit(
+        f"Cannot load matplotlib for Python {sys.version.split()[0]}: {exc}\n"
+        f'Install with: "{sys.executable}" -m pip install matplotlib\n'
+        f'Or keep dependencies local: "{sys.executable}" -m pip install '
+        f'--target "{LOCAL_LIBS}" matplotlib'
+    ) from None
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -115,7 +128,7 @@ def fig_trajectory():
     ax.set_ylim(-0.48, 0.48)
     ax.set_xlabel("x (m)")
     ax.set_ylabel("z (m)")
-    ax.set_title("Final evolved trajectories (60 s limit, deep-zone test)")
+    ax.set_title("Final evolved trajectories (30 s deep-zone test)")
     ax.legend(frameon=False, fontsize=7, loc="upper left")
     ax.grid(alpha=0.2)
     fig.tight_layout()

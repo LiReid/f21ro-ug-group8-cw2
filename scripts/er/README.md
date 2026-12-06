@@ -10,6 +10,12 @@ points are `controllers/er` (robot) and `controllers/er_supervisor` (training /
 evaluation). Everything the controller needs is inside `scripts/er`; the ER
 package does **not** import the Lab 4 starter controllers.
 
+中文介绍图（任务、记忆控制回路与遗传算法训练流程）：
+[er_overview.svg](er_overview.svg)（可编辑矢量版），
+[PNG 导出版](../../results/er/figures/er_overview.png)。
+
+![ER 任务与控制流程介绍](er_overview.svg)
+
 ## 中文摘要
 
 - 控制器：3 个地面传感器 + 8 个接近传感器 → 1 个显式**双稳态记忆单元** `m`
@@ -317,10 +323,27 @@ change of noise model: `evolution.png` comes from
 `memory.png` from the deep-zone traces in `results/er/eval_deep/`, and
 `metrics.png` from the `standard` rows of `results/er/summary.csv` (10 trials
 per maze, 8.630 / 7.469 s, 0.813 / 0.760 m, 0.8 / 0.0 touch steps per trial).
-`network.png` is the architecture diagram.  The script needs matplotlib; the
-optional development copy in `_tmp/pylibs` is a CPython 3.11 build, so a
-normally installed matplotlib (any supported interpreter) is the portable way
-to run it.
+`network.png` is the architecture diagram.  The deep-zone traces use a 30 s
+trial limit (the standard evaluation uses 60 s).
+
+The script needs matplotlib installed for the interpreter running it:
+
+```sh
+python -m pip install matplotlib
+python scripts/er/plots.py
+```
+
+For a repository-local installation on CPython 3.14, use:
+
+```sh
+python -m pip install --only-binary=:all: --target _tmp/pylibs-cpython-314 matplotlib
+python scripts/er/plots.py
+```
+
+The optional local directory is `_tmp/pylibs-<sys.implementation.cache_tag>`
+(`cpython-314` for CPython 3.14).  Installed environment packages take priority.
+The old `_tmp/pylibs` contains CPython 3.11 binary extensions and is no longer
+loaded: NumPy/matplotlib binaries must match the running Python version.
 
 The five perturbations share the prescribed start pose only at yaw 0°; yaw
 offsets are applied about the world up axis (rotation `Ry(yaw) · R0`).  No

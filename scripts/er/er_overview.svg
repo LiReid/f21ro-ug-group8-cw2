@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1500" viewBox="0 0 1800 1500" role="img" aria-labelledby="title desc">
+  <title id="title">ER 进化机器人：从黑色线索到延迟转向</title>
+  <desc id="desc">T-maze A 无黑色标记时向左，B 有标记时向右。每 32 毫秒读取三个地面和八个接近传感器，更新一个双稳态记忆单元，将十一维传感器和记忆输入八个 tanh 隐藏单元，输出 drive 与 turn 并转换为轮速。遗传算法在 Webots 中对每个候选分别测试 A、B，用平均适应度选择、交叉、变异，并保留精英。结构由人工设计，125 个参数由进化搜索。数据来自项目保存的评估结果。</desc>
+  <defs>
+    <style>
+      text { font-family: 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif; fill: #223449; }
+      .title { font-size: 46px; font-weight: 700; }
+      .section { font-size: 30px; font-weight: 700; }
+      .head { font-size: 26px; font-weight: 700; }
+      .body { font-size: 23px; }
+      .small { font-size: 21px; fill: #536579; }
+      .tiny { font-size: 19px; fill: #536579; }
+      .code { font-family: Consolas, 'DejaVu Sans Mono', monospace; font-size: 23px; }
+      .white { fill: #fff; }
+      .pale { fill: #c7d6e4; }
+      .blue { fill: #2468a0; }
+      .orange { fill: #b55a19; }
+      .teal { fill: #167b71; }
+      .arrow { fill: none; stroke: #72879a; stroke-width: 3; marker-end: url(#arrow); }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#72879a"/></marker>
+    <marker id="blue-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#2468a0"/></marker>
+    <marker id="orange-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#c96b26"/></marker>
+  </defs>
+
+  <rect width="1800" height="1500" fill="#f4f7fa"/>
+  <rect x="56" y="48" width="8" height="80" rx="4" fill="#16867d"/>
+  <text x="86" y="90" class="title">ER · 用进化找到“记住线索，再转向”的控制器</text>
+  <text x="88" y="128" class="body" fill="#536579">Evolutionary Robotics / e-puck T-maze · 结构由人工设计，记忆参数与网络权重由遗传算法搜索</text>
+
+  <!-- Task: schematic, not a measured trajectory. -->
+  <rect x="56" y="166" width="1688" height="368" rx="22" fill="#fff" stroke="#dce4eb"/>
+  <text x="84" y="212" class="section">01　任务：线索在前，决策在后</text>
+  <text x="84" y="248" class="small">到 T 路口时，黑色标记已经离开地面传感器视野，需要保留历史信息。</text>
+  <path d="M104 296 H606 V374 H398 V491 H310 V374 H104Z" fill="#edf2f6" stroke="#b3c2ce" stroke-width="3"/>
+  <rect x="318" y="417" width="72" height="24" rx="3" fill="#223449"/>
+  <text x="418" y="440" class="tiny">黑色标记（仅 B）</text>
+  <circle cx="354" cy="473" r="12" fill="#20374c"/>
+  <path d="M344 461 V354 Q344 331 320 331 H146" fill="none" stroke="#2468a0" stroke-width="7" marker-end="url(#blue-arrow)"/>
+  <path d="M364 461 V354 Q364 343 388 343 H565" fill="none" stroke="#c96b26" stroke-width="7" stroke-dasharray="12 7" marker-end="url(#orange-arrow)"/>
+  <text x="146" y="321" class="small blue">A：左转</text>
+  <text x="470" y="321" class="small orange">B：右转</text>
+  <text x="250" y="515" class="tiny">起点 ↑　路线为示意</text>
+
+  <rect x="672" y="277" width="502" height="142" rx="15" fill="#eaf2fa"/>
+  <text x="698" y="316" class="head blue">A · 没有标记 → 左转</text>
+  <text x="698" y="354" class="body">记忆保持负值，m ≈ −0.99</text>
+  <text x="698" y="391" class="small">标准评估：10/10 成功 · 平均 8.63 s</text>
+  <rect x="1200" y="277" width="516" height="142" rx="15" fill="#fff1e6"/>
+  <text x="1226" y="316" class="head orange">B · 看到标记 → 右转</text>
+  <text x="1226" y="354" class="body">记忆变正，标记消失后仍约 +0.96</text>
+  <text x="1226" y="391" class="small">标准评估：10/10 成功 · 平均 7.47 s</text>
+  <text x="682" y="461" class="body">同一套权重完成 A / B；记忆 m 让策略区分历史。</text>
+  <text x="682" y="499" class="tiny">结果来源：results/er/summary.csv 的 standard 行；成功区阈值 |x| ≥ 0.30 m。</text>
+
+  <!-- Runtime: sensors and memory are both policy inputs. -->
+  <text x="56" y="594" class="section">02　运行：每 32 ms 更新一次控制回路</text>
+  <text x="1744" y="594" class="small" text-anchor="end">唯一跨步保留的网络状态：一个标量 m</text>
+  <rect x="56" y="620" width="1688" height="435" rx="22" fill="#20374c"/>
+
+  <rect x="82" y="663" width="288" height="225" rx="15" fill="#314b61"/>
+  <text x="106" y="704" class="head white">传感器输入 · 11 维</text>
+  <text x="106" y="751" class="body white">3 个 ground → 黑度</text>
+  <text x="106" y="789" class="body white">8 个 proximity → 接近度</text>
+  <text x="106" y="837" class="small pale">归一化至 [0, 1]</text>
+  <text x="106" y="868" class="tiny pale">机器人不使用 GPS</text>
+
+  <path d="M382 726 H416" class="arrow"/>
+  <rect x="430" y="663" width="462" height="225" rx="15" fill="#f8e2cd"/>
+  <text x="454" y="704" class="head">双稳态记忆单元</text>
+  <text x="454" y="747" class="code">cue = mean(3 × blackness)</text>
+  <text x="454" y="786" class="code">m = tanh(a·m_prev + b·cue + c)</text>
+  <text x="454" y="833" class="small">无标记维持负值；真实标记推动翻转</text>
+  <text x="454" y="868" class="small">每次试验复位 m = 0；a、b、c 由进化得到</text>
+  <path d="M832 663 V643 H739 V659" class="arrow"/>
+  <text x="720" y="649" class="tiny pale" text-anchor="end">上一步 m</text>
+
+  <path d="M904 766 H950" class="arrow"/>
+  <text x="926" y="742" class="tiny pale" text-anchor="middle">m</text>
+  <rect x="964" y="663" width="306" height="225" rx="15" fill="#d9eee7"/>
+  <text x="988" y="704" class="head">前馈策略网络</text>
+  <text x="988" y="752" class="body">11 维传感器 + m</text>
+  <text x="988" y="791" class="body">→ 8 个 tanh 隐藏单元</text>
+  <text x="988" y="830" class="body">→ drive / turn</text>
+  <text x="988" y="868" class="small">隐藏层不跨步递归</text>
+  <path d="M226 888 V926 H1117 V890" class="arrow"/>
+  <rect x="448" y="908" width="410" height="33" rx="16" fill="#20374c"/>
+  <text x="653" y="932" class="tiny pale" text-anchor="middle">11 维传感器同时直接输入策略网络</text>
+
+  <path d="M1282 766 H1316" class="arrow"/>
+  <rect x="1330" y="663" width="388" height="225" rx="15" fill="#314b61"/>
+  <text x="1354" y="704" class="head white">差速驱动 · 左右轮</text>
+  <text x="1354" y="755" class="code white">L = (drive − turn) × 6.28</text>
+  <text x="1354" y="797" class="code white">R = (drive + turn) × 6.28</text>
+  <text x="1354" y="844" class="small pale">各轮最终限幅至 ±6.28 rad/s</text>
+  <path d="M1524 889 V996 H226 V944" class="arrow"/>
+  <rect x="552" y="977" width="670" height="36" rx="18" fill="#20374c"/>
+  <text x="887" y="1003" class="body white" text-anchor="middle">运动改变传感器读数 → 下一控制步</text>
+
+  <!-- Offline search loop, separate from the deployed feedback policy. -->
+  <text x="56" y="1115" class="section">03　训练：遗传算法在 Webots 中筛选参数</text>
+  <text x="1744" y="1115" class="small" text-anchor="end">部署后直接运行最佳基因，不再执行遗传算法</text>
+  <rect x="56" y="1142" width="1688" height="274" rx="22" fill="#fff" stroke="#dce4eb"/>
+  <rect x="82" y="1170" width="310" height="140" rx="14" fill="#e9eff4"/>
+  <text x="106" y="1208" class="head">候选种群 · 32 个体</text>
+  <text x="106" y="1247" class="body">每个基因组 125 个参数</text>
+  <text x="106" y="1282" class="small" style="font-size:18px">记忆 3 + 输入/隐藏 104 + 输出 18</text>
+  <path d="M404 1240 H440" class="arrow"/>
+  <rect x="454" y="1170" width="394" height="140" rx="14" fill="#e9eff4"/>
+  <text x="478" y="1208" class="head">物理仿真 · A / B 各一次</text>
+  <text x="478" y="1247" class="body">适应度取两个迷宫的平均</text>
+  <text x="478" y="1282" class="small">奖励进度/成功/速度，惩罚误转/接触</text>
+  <path d="M860 1240 H896" class="arrow"/>
+  <rect x="910" y="1170" width="400" height="140" rx="14" fill="#e9eff4"/>
+  <text x="934" y="1208" class="head">选择 → 交叉 → 变异</text>
+  <text x="934" y="1247" class="body">5 候选锦标赛 · 单点交叉 0.85</text>
+  <text x="934" y="1282" class="small">逐基因高斯变异 0.10 · 精英保留 2</text>
+  <path d="M1322 1240 H1358" class="arrow"/>
+  <rect x="1372" y="1170" width="346" height="140" rx="14" fill="#e0efec"/>
+  <text x="1396" y="1208" class="head teal">导出最佳模型</text>
+  <text x="1396" y="1247" class="body">固定参数，独立评估</text>
+  <text x="1396" y="1282" class="code" style="font-size:20px">models/er/best_genome.json</text>
+  <path d="M1110 1312 V1366 H237 V1314" class="arrow"/>
+  <rect x="494" y="1348" width="358" height="35" rx="17" fill="#fff"/>
+  <text x="673" y="1373" class="small" text-anchor="middle">产生下一代 · 从零训练运行 50 代</text>
+
+  <text x="56" y="1461" class="tiny">依据：scripts/er/network.py · controller.py · ga.py · supervisor.py；训练配置为 train_mem_seed2，最终模型另经局部细化。</text>
+</svg>

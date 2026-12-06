@@ -8,6 +8,16 @@ Behaviour-based (subsumption) controller for the two T-maze configurations:
 The implementation is in [`bbr_controller.py`](bbr_controller.py); the Webots
 entry point is `controllers/bbr/bbr.py`.
 
+小组导览示意图（触发条件、行为效果、优先级与典型流程）：
+[behaviour_overview.svg](behaviour_overview.svg)。
+
+![BBR 行为结构示意图](behaviour_overview.svg)
+
+按迷宫位置讲解（左侧 T 型迷宫与路线，右侧标注对应行动）：
+[maze_behaviour_map.svg](maze_behaviour_map.svg)。
+
+![T 型迷宫中的 BBR 行为分布](maze_behaviour_map.svg)
+
 ## zh_cn
 
 ### 总体结构

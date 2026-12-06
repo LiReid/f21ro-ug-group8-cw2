@@ -4,6 +4,12 @@ Run commands below from the repository root with Python 3 and Webots R2023b.
 The controller uses the standard library only. Parameters are hand set; no
 evolutionary algorithm trains the SNN.
 
+## Controller overview
+
+![NR overview: sensory currents, recurrent cue memory, turn selection and motor spike decoding](neural_overview.svg)
+
+The diagram summarises functional connections; maze routes are schematic.
+
 ## Neural implementation
 
 `nr_controller.py` simulates 11 neurons. Each control update uses

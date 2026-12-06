@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1800" viewBox="0 0 1800 1800" role="img" aria-labelledby="title desc">
+  <title id="title">BBR 行为结构：触发、效果与优先级</title>
+  <desc id="desc">依据 bbr_controller.py 绘制。ActionManager 每步更新所有行为，再按优先级选择首个激活值大于 0.5 的行为，独占控制双轮。图中列出八个 action 的触发与效果，并展示无标记左转、有标记先靠右再右转的典型流程。</desc>
+  <defs>
+    <style>
+      text { font-family: 'Microsoft YaHei', 'Noto Sans CJK SC', 'PingFang SC', sans-serif; fill: #223449; }
+      .title { font-size: 48px; font-weight: 700; }
+      .section { font-size: 27px; font-weight: 700; }
+      .body { font-size: 23px; }
+      .small { font-size: 20px; fill: #536579; }
+      .tiny { font-size: 18px; fill: #536579; }
+      .label { font-size: 19px; font-weight: 700; letter-spacing: 1px; }
+      .code { font-family: Consolas, 'DejaVu Sans Mono', monospace; font-size: 24px; font-weight: 700; }
+      .num { font-family: Consolas, monospace; font-size: 28px; font-weight: 700; text-anchor: middle; }
+      .flow { font-size: 21px; font-weight: 600; text-anchor: middle; }
+      .white { fill: #fff; }
+      .muted-white { fill: #c7d6e4; }
+      .rule { stroke: #e0e6eb; stroke-width: 1.5; }
+      .arrow { fill: none; stroke: #72879a; stroke-width: 2.5; marker-end: url(#arrow); }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#72879a"/></marker>
+    <marker id="teal-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#16867d"/></marker>
+  </defs>
+
+  <rect width="1800" height="1800" fill="#f4f7fa"/>
+  <rect x="56" y="48" width="8" height="76" rx="4" fill="#16867d"/>
+  <text x="84" y="87" class="title">BBR · 行为如何接管机器人</text>
+  <text x="86" y="124" class="body" fill="#536579">T-maze 小组导览　/　8 个 action · 6 类行为 · 优先级仲裁（subsumption）</text>
+  <rect x="1464" y="62" width="280" height="46" rx="23" fill="#e0efec"/>
+  <text x="1604" y="92" class="label" text-anchor="middle" fill="#166e67">数值越大，优先级越高</text>
+
+  <!-- The repeated control loop, not a fixed sequence of behaviour states. -->
+  <rect x="56" y="158" width="1688" height="190" rx="22" fill="#20374c"/>
+  <text x="82" y="193" class="label white">每个控制步都重新仲裁</text>
+  <text x="1718" y="193" class="tiny muted-white" text-anchor="end">启动前 0.2 s：等待传感器初始化，轮速为 0</text>
+  <rect x="82" y="213" width="320" height="79" rx="12" fill="#314b61"/>
+  <text x="104" y="245" class="body white" font-weight="700">① 感知 sense()</text>
+  <text x="104" y="275" class="small muted-white">距离 d0–d7 · 地面 gs0–gs2 · 时间</text>
+  <path d="M 412 252 H 442" class="arrow"/>
+  <rect x="454" y="213" width="342" height="79" rx="12" fill="#314b61"/>
+  <text x="476" y="245" class="body white" font-weight="700">② 所有 action.update()</text>
+  <text x="476" y="275" class="small muted-white">被压制的沿墙行为也更新激活状态</text>
+  <path d="M 806 252 H 836" class="arrow"/>
+  <rect x="848" y="213" width="456" height="79" rx="12" fill="#16867d"/>
+  <text x="870" y="245" class="body white" font-weight="700">③ ActionManager.select()</text>
+  <text x="870" y="275" class="small white">从高到低，选首个 activation(data) &gt; 0.5</text>
+  <path d="M 1314 252 H 1344" class="arrow"/>
+  <rect x="1356" y="213" width="362" height="79" rx="12" fill="#314b61"/>
+  <text x="1378" y="245" class="body white" font-weight="700">④ 胜出行为 step()</text>
+  <text x="1378" y="275" class="small muted-white">输出左右轮速 → actuate()</text>
+  <path d="M 1538 301 V 321 H 242 V 303" fill="none" stroke="#8ca7bc" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="708" y="305" width="380" height="30" rx="15" fill="#20374c"/>
+  <text x="898" y="327" class="tiny muted-white" text-anchor="middle">运动改变传感器读数 → 下一控制步</text>
+
+  <text x="56" y="398" class="section">行为清单</text>
+  <text x="210" y="398" class="small">同一时刻只有胜出行为控制电机；低优先级行为被压制</text>
+  <text x="1718" y="398" class="small" text-anchor="end">以下距离统一用 mm 表示</text>
+
+  <!-- Priority and behaviour / activation / motor effect. -->
+  <rect x="56" y="422" width="1688" height="842" rx="18" fill="#fff" stroke="#dce4eb" stroke-width="1.5"/>
+  <path d="M 74 422 H 1726 Q 1744 422 1744 440 V 470 H 56 V 440 Q 56 422 74 422" fill="#e9eff4"/>
+  <text x="84" y="454" class="label">优先级</text>
+  <text x="206" y="454" class="label">行为 / ACTION</text>
+  <text x="614" y="454" class="label">何时触发 / 持续</text>
+  <text x="1206" y="454" class="label">接管后的效果 / 交接</text>
+  <path d="M 590 470 V 1264 M 1180 470 V 1264" class="rule"/>
+
+  <!-- START -->
+  <rect x="57" y="470" width="7" height="142" fill="#16867d"/>
+  <rect x="82" y="493" width="90" height="44" rx="10" fill="#e0efec"/>
+  <text x="127" y="524" class="num" fill="#166e67">200</text>
+  <text x="206" y="512" class="code" fill="#166e67">START</text>
+  <text x="206" y="548" class="body">起步对准与左靠</text>
+  <text x="206" y="582" class="small">完成后永久退出</text>
+  <text x="614" y="507" class="body">启动时激活，直至完成 ROTATE → LEAN</text>
+  <text x="614" y="539" class="small">朝向判定：前距 &gt; 66，两侧 &lt; 60，d6 ≤ d1</text>
+  <text x="614" y="571" class="small">左靠完成：左距 + 6 &lt; 右距</text>
+  <text x="1206" y="507" class="body">原地左转 → 面向走廊 → 向左靠</text>
+  <text x="1206" y="541" class="small">让左墙明显更近，建立初始沿左墙行为</text>
+  <text x="1206" y="575" class="small">ROTATE / LEAN 只记录起步进度</text>
+  <path d="M 56 612 H 1744" class="rule"/>
+
+  <!-- TURN pair -->
+  <rect x="57" y="612" width="7" height="142" fill="#7961b0"/>
+  <rect x="82" y="632" width="90" height="42" rx="10" fill="#efeaf7"/>
+  <text x="127" y="662" class="num" fill="#70529c">121</text>
+  <rect x="82" y="687" width="90" height="42" rx="10" fill="#efeaf7"/>
+  <text x="127" y="717" class="num" fill="#70529c">120</text>
+  <text x="206" y="661" class="code" fill="#70529c">TURN_RIGHT</text>
+  <text x="206" y="716" class="code" fill="#70529c">TURN_LEFT</text>
+  <text x="614" y="649" class="body">对应 follower 激活 + 到达 T 口</text>
+  <text x="614" y="681" class="small">T 口：前距 &lt; 65 且左右侧距均 ≥ 60</text>
+  <text x="614" y="713" class="small">运行中持续激活；左右转互相抑制</text>
+  <text x="1206" y="649" class="body">先前进，再原地转向约 90°</text>
+  <text x="1206" y="681" class="small">前距 ≤ 30 或前进满 2 s → 开始旋转</text>
+  <text x="1206" y="713" class="small">旋转 1.15 s 后退出，交回沿墙行为</text>
+  <path d="M 56 754 H 1744" class="rule"/>
+
+  <!-- SEEK -->
+  <rect x="57" y="754" width="7" height="142" fill="#c28c2e"/>
+  <rect x="82" y="777" width="90" height="44" rx="10" fill="#fcf0d9"/>
+  <text x="127" y="808" class="num" fill="#946619">60</text>
+  <text x="206" y="796" class="code" fill="#946619">SEEK_RIGHT_WALL</text>
+  <text x="206" y="832" class="body">黑标记触发靠右</text>
+  <text x="206" y="866" class="small">标记消失后仍可持续</text>
+  <text x="614" y="791" class="body">任一地面读数 &lt; 600，且三者总和 &gt; 300</text>
+  <text x="614" y="823" class="small">持续至：曾到达右距 &lt; 20，且标记已消失</text>
+  <text x="614" y="855" class="small">并且当前右距 + 4 &lt; 左距，才退出</text>
+  <text x="1206" y="791" class="body">低速 PD 靠右，目标侧距 16</text>
+  <text x="1206" y="825" class="small">改变机器人横向位置，让右墙明显更近</text>
+  <text x="1206" y="859" class="small">由距离比较自然激活 FOLLOW_RIGHT</text>
+  <path d="M 56 896 H 1744" class="rule"/>
+
+  <!-- STOP -->
+  <rect x="57" y="896" width="7" height="142" fill="#c56a68"/>
+  <rect x="82" y="919" width="90" height="44" rx="10" fill="#faeae8"/>
+  <text x="127" y="950" class="num" fill="#a34d4b">50</text>
+  <text x="206" y="938" class="code" fill="#a34d4b">STOP</text>
+  <text x="206" y="974" class="body">横臂末端停车</text>
+  <text x="206" y="1008" class="small">停车条件一旦成立即锁存</text>
+  <text x="614" y="933" class="body">两侧均 &lt; 60，并满足以下任一前向条件：</text>
+  <text x="614" y="965" class="small">① 两个前距均 &lt; 40，且差值绝对值 &lt; 12</text>
+  <text x="614" y="997" class="small">② 两个前距均 &lt; 20；锁存后持续激活</text>
+  <text x="1206" y="933" class="body">左右轮速设为 0</text>
+  <text x="1206" y="967" class="small">优先级低于 START、TURN 和 SEEK</text>
+  <text x="1206" y="1001" class="small">这些动作看到侧墙时，避免短暂误停</text>
+  <path d="M 56 1038 H 1744" class="rule"/>
+
+  <!-- FOLLOW pair -->
+  <rect x="57" y="1038" width="7" height="142" fill="#4f81b9"/>
+  <rect x="82" y="1061" width="90" height="44" rx="10" fill="#e6effa"/>
+  <text x="127" y="1092" class="num" fill="#386da6">20</text>
+  <text x="127" y="1137" class="tiny" text-anchor="middle">两者同级</text>
+  <text x="206" y="1074" class="code" fill="#386da6">FOLLOW_LEFT</text>
+  <text x="206" y="1109" class="code" fill="#386da6">FOLLOW_RIGHT</text>
+  <text x="206" y="1150" class="small">独立行为，按较近侧激活</text>
+  <text x="614" y="1075" class="body">两侧均 &lt; 60 时，比较左右距离</text>
+  <text x="614" y="1107" class="small">左距 &lt; 右距 → 左激活；否则右激活</text>
+  <text x="614" y="1139" class="small">任一侧 ≥ 60 → 保留上一次激活状态</text>
+  <text x="1206" y="1075" class="body">PD 沿对应墙，目标侧距 21</text>
+  <text x="1206" y="1109" class="small">任一侧 ≥ 60 时直行，不再作沿墙修正</text>
+  <text x="1206" y="1143" class="small">被压制时，仍通过 update() 比较左右墙</text>
+  <path d="M 56 1180 H 1744" class="rule"/>
+
+  <!-- IDLE -->
+  <rect x="57" y="1180" width="7" height="66" fill="#8b99a7"/>
+  <rect x="82" y="1199" width="90" height="44" rx="10" fill="#edf1f4"/>
+  <text x="127" y="1230" class="num" fill="#536579">-1</text>
+  <text x="206" y="1229" class="code" fill="#536579">IDLE</text>
+  <text x="614" y="1229" class="body">始终激活；其余行为都不接管时兜底</text>
+  <text x="1206" y="1229" class="body">左右轮速设为 0</text>
+
+  <text x="58" y="1297" class="small">读图约定：左距 = d5，右距 = d2；前距 = min(d0, d7)。PD 用距离误差与误差变化率修正左右轮速。</text>
+
+  <!-- Introductory causal explanation and typical task flows. -->
+  <rect x="56" y="1324" width="1688" height="398" rx="20" fill="#fff" stroke="#dce4eb" stroke-width="1.5"/>
+  <text x="82" y="1369" class="section">黑标记如何变成 T 口的右转？</text>
+  <text x="82" y="1409" class="body">黑标记 → 靠右运动 → 右墙更近 → FOLLOW_RIGHT 激活 → T 口保持激活 → TURN_RIGHT</text>
+  <rect x="82" y="1428" width="1636" height="42" rx="9" fill="#eaf4f1"/>
+  <text x="102" y="1456" class="small" fill="#166e67">信息载体：走廊中的横向位置 + 开口处持续激活的 follower。黑标记只触发 SEEK，不写入“见过标记 / 应右转”标志。</text>
+
+  <text x="82" y="1519" class="label" fill="#386da6">A · 无标记</text>
+  <rect x="242" y="1487" width="140" height="52" rx="10" fill="#e0efec"/>
+  <text x="312" y="1520" class="flow">START</text>
+  <path d="M 392 1513 H 423" class="arrow"/>
+  <rect x="436" y="1487" width="230" height="52" rx="10" fill="#e6effa"/>
+  <text x="551" y="1520" class="flow">FOLLOW_LEFT</text>
+  <path d="M 676 1513 H 707" class="arrow"/>
+  <rect x="720" y="1487" width="230" height="52" rx="10" fill="#efeaf7"/>
+  <text x="835" y="1520" class="flow">T 口：TURN_LEFT</text>
+  <path d="M 960 1513 H 991" class="arrow"/>
+  <rect x="1004" y="1487" width="350" height="52" rx="10" fill="#e6effa"/>
+  <text x="1179" y="1520" class="flow">左臂：FOLLOW_*</text>
+  <path d="M 1364 1513 H 1395" class="arrow"/>
+  <rect x="1408" y="1487" width="310" height="52" rx="10" fill="#faeae8"/>
+  <text x="1563" y="1520" class="flow">末端：STOP</text>
+
+  <text x="82" y="1607" class="label" fill="#946619">B · 有标记</text>
+  <rect x="242" y="1575" width="140" height="52" rx="10" fill="#e0efec"/>
+  <text x="312" y="1608" class="flow">START</text>
+  <path d="M 391 1601 H 408" class="arrow"/>
+  <rect x="420" y="1575" width="200" height="52" rx="10" fill="#e6effa"/>
+  <text x="520" y="1608" class="flow">FOLLOW_LEFT</text>
+  <path d="M 629 1601 H 646" class="arrow"/>
+  <rect x="658" y="1575" width="170" height="52" rx="10" fill="#fcf0d9"/>
+  <text x="743" y="1608" class="flow">SEEK 右墙</text>
+  <text x="743" y="1655" class="tiny" text-anchor="middle" fill="#946619">黑标记触发</text>
+  <path d="M 837 1601 H 854" class="arrow"/>
+  <rect x="866" y="1575" width="210" height="52" rx="10" fill="#e6effa"/>
+  <text x="971" y="1608" class="flow">FOLLOW_RIGHT</text>
+  <path d="M 1085 1601 H 1102" class="arrow"/>
+  <rect x="1114" y="1575" width="224" height="52" rx="10" fill="#efeaf7"/>
+  <text x="1226" y="1608" class="flow">T 口：TURN_RIGHT</text>
+  <path d="M 1347 1601 H 1364" class="arrow"/>
+  <rect x="1376" y="1575" width="166" height="52" rx="10" fill="#e6effa"/>
+  <text x="1459" y="1608" class="flow">右臂沿墙</text>
+  <path d="M 1551 1601 H 1568" class="arrow"/>
+  <rect x="1580" y="1575" width="138" height="52" rx="10" fill="#faeae8"/>
+  <text x="1649" y="1608" class="flow">STOP</text>
+
+  <text x="82" y="1693" class="small">以上是正常任务流程，实际每步仍由优先级仲裁。转入横臂后重新比较左右墙，FOLLOW_* 可能切换。</text>
+  <text x="58" y="1767" class="tiny">源码依据：scripts/bbr/bbr_controller.py · build_actions() / ActionManager / 各 Action 类</text>
+  <text x="1742" y="1767" class="tiny" text-anchor="end">BBR / Behaviour-based Robotics</text>
+</svg>
