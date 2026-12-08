@@ -15,9 +15,5 @@ PS_MAX_RANGE = 0.07     # m
 # white -> 850-900; black -> 300-500
 GS_TABLE = [(0.000, 1000), (0.016, 300)]
 
-# Full-scale span used to turn a normalised sensor-noise standard deviation
-# into raw ground-sensor counts: gs_noise = std * GS_NOISE_SCALE.
-# Source: the blackness normalisation used by the ER controller,
-# GS_WHITE (860) - GS_BLACK (330) = 530.  GS_TABLE above is the world
-# calibration (1000/300) and must NOT be used for the noise scaling.
+# noise scale for ground sensors: GS_WHITE (860) - GS_BLACK (330)
 GS_NOISE_SCALE = 530.0

@@ -1,21 +1,11 @@
-"""Behaviour-based controller for the T-maze (task-flow / subsumption style).
+import sys
+from typing import Callable, Optional, Tuple
 
-The robot has to solve two variants of the same maze:
+from scripts.webot import MAX_SPEED, WebotRobot
 
-* T-maze A: no black mark  -> turn left at the T-junction.
-* T-maze B: black mark     -> turn right at the T-junction.
 
-Instead of storing "I saw the mark, therefore turn right" in a flag, the
-mark only triggers a *seek-right-wall* behaviour.  That behaviour physically
-moves the robot right until the right wall is clearly nearer than the left
-one.  FOLLOW_LEFT and FOLLOW_RIGHT are separate behaviours: while both walls
-are visible, the one on the nearer side is active, so after the seek
-FOLLOW_RIGHT is active.  At the T-junction both side readings saturate and the
-active follower simply persists; it enables the turn behaviour of its own side.
-The cue is held in the robot's lateral position while in the corridor, and in
-the persisting activation of a follower from losing the walls to the turn.
-
-Task flow (see README.md):
+"""
+Task flow:
 
     start -> wall-follow nearer wall ---> black mark? ---> seek right wall
              |                                                |
@@ -31,11 +21,6 @@ Task flow (see README.md):
                                   v
                                 stop
 """
-
-import sys
-from typing import Callable, Optional, Tuple
-
-from scripts.webot import MAX_SPEED, WebotRobot
 
 # <tuning>
 # Distance thresholds are in metres (the Webots proximity sensors return

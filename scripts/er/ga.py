@@ -1,18 +1,4 @@
-"""Population-based genetic algorithm for the evolved T-maze controller.
-
-The operators are adapted from the F21RO Lab 4 ``ga.py`` starter:
-
-* rank the population by fitness (lowest to highest, as in the lab code);
-* tournament selection (five candidates, best one wins);
-* one-point crossover;
-* per-gene mutation with a Gaussian step;
-* elitism.
-
-The lab file left the crossover/mutation rates as ``?`` exercises.  Here the
-rates are explicit constants and the mutation step size adapts when the search
-stalls, which is the main methodological change.  The GA itself has no Webots
-dependency: the supervisor supplies an ``evaluate`` callable.
-"""
+# genetic algorithm operators for the ER controller
 
 from __future__ import annotations
 
@@ -42,12 +28,10 @@ class Individual:
 
 
 def rank(population):
-    """Sort by fitness, best first (the lab code sorted ascending)."""
     return sorted(population, key=lambda individual: individual.fitness, reverse=True)
 
 
 def tournament(population, rng, size=TOURNAMENT_SIZE):
-    """Sample individuals with replacement and return the fittest one."""
     best = None
     for _ in range(size):
         candidate = population[rng.randrange(len(population))]
@@ -57,7 +41,6 @@ def tournament(population, rng, size=TOURNAMENT_SIZE):
 
 
 def crossover(parent_a, parent_b, rng):
-    """One-point crossover with a uniformly random cut point (Lab 4 style)."""
     if len(parent_a) < 2 or rng.random() >= CROSSOVER_RATE:
         return list(parent_a)
     point = rng.randrange(1, len(parent_a))
@@ -65,7 +48,6 @@ def crossover(parent_a, parent_b, rng):
 
 
 def mutate(genome, rng, rate=MUTATION_RATE, sigma=MUTATION_SIGMA):
-    """Add a Gaussian step to each gene with probability ``rate``."""
     mutated = []
     for gene in genome:
         if rng.random() < rate:
@@ -82,7 +64,6 @@ def mutate(genome, rng, rate=MUTATION_RATE, sigma=MUTATION_SIGMA):
 
 
 def initial_population(size, rng, seeds=()):
-    """Random population, optionally including known-good seed genomes."""
     population = []
     for genome in seeds:
         population.append(Individual(list(genome)))
@@ -93,7 +74,6 @@ def initial_population(size, rng, seeds=()):
 
 def next_population(ranked, size, elite, rng, mutation_rate=MUTATION_RATE,
                     mutation_sigma=MUTATION_SIGMA):
-    """Build the next generation: ``elite`` copies plus tournament offspring."""
     ranked = rank(ranked)
     elite = max(1, min(elite, size))
     new_population = [individual.genome[:] for individual in ranked[:elite]]
@@ -106,14 +86,9 @@ def next_population(ranked, size, elite, rng, mutation_rate=MUTATION_RATE,
     return new_population
 
 
+# standalone GA loop for offline tests (supervisor runs its own loop)
 def run(evaluate, population_size=24, generations=40, elite=2, seed=0,
         seeds=(), log: Optional[Callable] = None):
-    """Convenience loop used by unit tests and offline experiments.
-
-    ``evaluate(genome)`` must return a fitness value.  The Webots supervisor
-    uses its own loop because it also records trial metrics; this function is
-    kept for fast, simulator-free checks of the GA.
-    """
     rng = random.Random(seed)
     population = initial_population(population_size, rng, seeds)
     history = []

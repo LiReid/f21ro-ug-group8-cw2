@@ -1,42 +1,5 @@
-"""Memory-augmented feedback controller evolved for the T-maze.
-
-Architecture
-------------
-The controller is a small feed-forward network with one explicit memory unit:
-
-* 11 sensory inputs: three ground sensors (blackness) and eight proximity
-  sensors (closeness);
-* one memory unit ``m`` updated by ``m <- tanh(a*m + b*cue + c)``, where
-  ``cue`` is the mean of the three ground-sensor blackness values.  This is a
-  leaky bistable latch: a black mark pushes ``m`` towards 1 and the
-  self-connection keeps it there after the mark is out of view.  Without a
-  mark ``m`` stays near -1.  Averaging (rather than taking the maximum) means
-  a single dark/glitched sensor frame cannot set the memory.
-* eight tanh hidden units that see the 11 sensors plus ``m``;
-* two tanh outputs decoded as **drive** and **turn**:
-  ``left = drive - turn`` and ``right = drive + turn`` (scaled to 6.28 rad/s).
-
-Why this architecture?
-----------------------
-The task is memory dependent: the marker is seen in the first corridor but the
-turn happens at the junction, several seconds later.  A purely feed-forward
-network cannot solve it, while a fully recurrent network can hide the cue in a
-high-dimensional chaotic attractor that is hard to evolve and brittle to noise
-(we observed exactly that in an earlier training run).  Isolating the memory
-in one bistable unit and keeping the policy feed-forward gives the GA a much
-better-conditioned search space and a controller whose state is easy to
-inspect: the memory unit's value is the only state carried between sensor
-frames.
-
-The memory parameters (``a``, ``b``, ``c``) are part of the genome, so the
-latch's persistence and sensitivity are evolved rather than hand-tuned.  The
-drive/turn output decomposition follows differential-drive kinematics and
-decouples speed from steering, which makes the search easier than evolving two
-wheel speeds independently.
-
-The flat weight-vector layout follows the F21RO Lab 4 ``mlp.py`` convention
-(row-major matrices, bias vectors at the end), extended with the memory gene.
-"""
+# memory-augmented MLP controller for the T-maze
+# 11 sensors + 1 bistable memory unit -> 8 tanh hidden -> (drive, turn)
 
 from __future__ import annotations
 
@@ -46,17 +9,11 @@ from .sensors import SENSOR_COUNT
 
 HIDDEN_UNITS = 8
 OUTPUT_UNITS = 2  # drive, turn
-MAX_SPEED = 6.28  # rad/s, e-puck wheel limit in the supplied world
+MAX_SPEED = 6.28  # rad/s
 
-# 11 sensors + the memory unit.
-INPUT_UNITS = SENSOR_COUNT + 1
+INPUT_UNITS = SENSOR_COUNT + 1  # 11 sensors + memory
 
-# Genome layout:
-#   memory: a, b, c                     (3 genes)
-#   W_in  : HIDDEN_UNITS x INPUT_UNITS  (row-major)
-#   b_h   : HIDDEN_UNITS
-#   W_out : OUTPUT_UNITS x HIDDEN_UNITS (row-major)
-#   b_out : OUTPUT_UNITS
+# genome layout: memory (a, b, c), W_in, b_h, W_out, b_out
 MEMORY_GENES = 3
 GENOME_SIZE = (
     MEMORY_GENES
@@ -71,14 +28,7 @@ GENE_MAX = 3.0
 
 
 def random_genome(rng):
-    """Create a random genome with a locomotion- and memory-biased prior.
-
-    * The memory latch starts self-exciting and slightly inhibited
-      (``a ~ N(2.0, 0.10)``, ``b ~ N(1.5, 0.20)``, ``c ~ N(-0.5, 0.10)``): a
-      cue drives it high, white floor keeps it low.
-    * The drive bias is 0.5 so newborn controllers move forwards instead of
-      sitting still; steering still has to be evolved.
-    """
+    # memory prior: self-exciting latch, slightly inhibited on white floor
     genome = [
         rng.gauss(2.0, 0.10),
         rng.gauss(1.5, 0.20),
@@ -115,8 +65,6 @@ def decode(genome):
 
 
 class MemoryController:
-    """Bistable cue memory + feed-forward drive/turn policy."""
-
     def __init__(self, genome):
         memory, w_in, b_h, w_out, b_out = decode(genome)
         self.memory_a, self.memory_b, self.memory_c = memory
@@ -135,13 +83,10 @@ class MemoryController:
 
     @property
     def state(self):
-        """Memory value followed by the hidden activations (for traces)."""
         return [self.m] + list(self.hidden)
 
     def step(self, values):
-        """Advance one 32 ms control step and return (left, right) rad/s."""
-        # Average the three ground sensors instead of taking the maximum: a
-        # single saturated/dark sensor frame must not set the bistable memory.
+        # average ground sensors so a single noisy reading does not latch memory
         self.cue = (values[0] + values[1] + values[2]) / 3.0
         self.m = math.tanh(
             self.memory_a * self.m + self.memory_b * self.cue + self.memory_c

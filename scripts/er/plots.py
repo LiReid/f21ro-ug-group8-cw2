@@ -1,16 +1,4 @@
-"""Regenerate the ER result figures from ``results/er`` (analysis only).
-
-    python scripts/er/plots.py
-
-Requires matplotlib.  Every data panel uses a no-noise run, so the figures are
-unaffected by the sensor-noise model: ``evolution.png`` from the training
-history, ``trajectories.png`` and ``memory.png`` from the deep-zone traces in
-``results/er/eval_deep``, and ``metrics.png`` from the ``standard`` rows of
-``results/er/summary.csv``.  ``network.png`` is the architecture diagram.
-
-Optional local dependencies belong in ``_tmp/pylibs-<cache_tag>`` (for example
-``_tmp/pylibs-cpython-314``), never in a shared cross-version package directory.
-"""
+# regenerate ER figures from results/er (requires matplotlib)
 
 import csv
 import sys
@@ -18,8 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# Binary dependencies such as NumPy must match the running interpreter.  The
-# old _tmp/pylibs copy contains CPython 3.11 extensions and fails on Python 3.14.
+# use interpreter-specific local libs if present
 LOCAL_LIBS = ROOT / "_tmp" / f"pylibs-{sys.implementation.cache_tag}"
 if LOCAL_LIBS.is_dir():
     sys.path.append(str(LOCAL_LIBS))
@@ -52,7 +39,6 @@ def read_trace(path):
 
 
 def read_standard_metrics():
-    """Standard-condition numbers for the metrics panel, from summary.csv."""
     metrics = {}
     with open(RES / "summary.csv", encoding="utf-8", newline="") as handle:
         for row in csv.DictReader(handle):
@@ -139,8 +125,7 @@ def fig_trajectory():
 def fig_memory():
     trace_a = read_trace(next((RES / "eval_deep").glob("trace_A_*.csv")))
     trace_b = read_trace(next((RES / "eval_deep").glob("trace_B_*.csv")))
-    # Drop the first sensor frame: the e-puck ground sensors read 0 there and
-    # the artificial blackness spike would obscure the real cue.
+    # skip first frame where Webots ground sensors read 0
     trace_a = [row for row in trace_a if float(row["t"]) >= 0.1]
     trace_b = [row for row in trace_b if float(row["t"]) >= 0.1]
 

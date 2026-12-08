@@ -1,39 +1,19 @@
-"""Fitness function and T-maze geometry.
-
-The supervisor owns the trial because it can read the e-puck pose without
-adding a GPS node to the robot.  A trial is turned into a small record of
-pose/contact statistics; this module converts that record into the scalar
-fitness used by the GA and into the metrics reported in the evaluation tables.
-
-Fitness has four parts (all documented in the README):
-
-1. a potential that rewards progress down the stem and into the *correct*
-   arm, and penalises entering the wrong arm;
-2. a large bonus for reaching the reward zone, plus a completion-time bonus;
-3. a penalty for entering the wrong arm;
-4. contact / low-drive penalties that discourage pushing along walls or
-   spinning on the spot.
-
-Everything is relative to the prescribed start pose and the fixed maze, so the
-fitness is comparable between T-maze A and T-maze B.
-"""
+# T-maze geometry and fitness scoring
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-# Prescribed start pose from the Lab 4 supervisor (do not change).
+# start pose from Lab 4 supervisor
 START_X = 0.007
 START_Z = 0.350
 START_ROTATION = (-0.5, 0.5, 0.5, 2.09)
 
-# Maze geometry used only for scoring; the world itself is not modified.
+# maze coordinates (m)
 JUNCTION_Z = -0.080
 CROSSBAR_Z_MIN = -0.400
 GOAL_ABS_X = 0.360
 WRONG_ARM_X = 0.180
-
-# Reward-zone box (both arms): |x| >= 0.30 and the crossbar depth.
 SUCCESS_ABS_X = 0.300
 
 
@@ -82,8 +62,8 @@ def clamp(value, low, high):
     return low if value < low else high if value > high else value
 
 
+# progress potential in roughly [-0.1, 1.0]
 def potential(x, z, side):
-    """Navigation potential in roughly [-0.1, 1.0]."""
     if z >= JUNCTION_Z:
         progress = clamp((START_Z - z) / (START_Z - JUNCTION_Z), 0.0, 1.0)
         return 0.45 * progress
@@ -106,7 +86,6 @@ def is_wrong_turn(x, z, side):
 
 
 def score(metrics, trial_seconds):
-    """Scalar fitness: higher is better, roughly [-100, +190]."""
     value = 60.0 * metrics.phi
     if metrics.success:
         speed = 1.0 - clamp(metrics.success_time / max(trial_seconds, 1e-6), 0.0, 1.0)
@@ -116,5 +95,5 @@ def score(metrics, trial_seconds):
     value -= 0.35 * metrics.touch_steps
     value -= 0.01 * metrics.close_steps
     value -= 0.05 * metrics.low_drive_steps
-    value -= 2.0  # small constant time cost, so dawdling never wins
+    value -= 2.0  # small constant time penalty
     return value

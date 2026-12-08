@@ -1,4 +1,4 @@
-"""Closed-loop spiking controller for the e-puck T-maze."""
+# spiking controller for the e-puck T-maze
 
 from __future__ import annotations
 
@@ -22,9 +22,8 @@ def clamp(value: float, low: float, high: float) -> float:
     return max(low, min(high, value))
 
 
+# discrete LIF neuron (hard reset, or subtractive soft reset for motor coding)
 class LIFNeuron:
-    """Discrete LIF with hard reset, or subtractive reset for motor coding."""
-
     def __init__(self, threshold: float = 1.0, leak: float = 0.8,
                  soft_reset: bool = False) -> None:
         self.threshold = threshold
@@ -36,8 +35,7 @@ class LIFNeuron:
 
     def step(self, current: float) -> int:
         if self.soft_reset:
-            # One spike per substep represents a saturated firing rate;
-            # excess current must not accumulate an unbounded motor backlog.
+            # cap input so soft reset does not build up a backlog
             current = min(current, self.threshold)
         self.before_reset = max(0.0, self.leak * self.voltage + current)
         self.spike = int(self.before_reset >= self.threshold)
@@ -47,8 +45,6 @@ class LIFNeuron:
 
 
 class TmazeSNN:
-    """One instance holds the neural state for one trial."""
-
     def __init__(self, threshold: float = 1.0, motor_gain: float = 1.0) -> None:
         if not isfinite(threshold) or threshold <= 0:
             raise ValueError("threshold must be finite and positive")
@@ -69,8 +65,6 @@ class TmazeSNN:
     def step(self, data: dict[str, float]) -> tuple[float, float]:
         neurons = self.neurons
         previous = {name: neuron.spike for name, neuron in neurons.items()}
-        # Physical readings become bounded currents, with no Boolean cue,
-        # junction or heading decision outside the neural dynamics.
         blackness = sum(clamp((900.0 - data[f"gs{i}"]) / 530.0, 0.0, 1.0)
                         for i in range(3)) / 3.0
         openness = [clamp(data[f"d{i}"] / PS_MAX_RANGE, 0.0, 1.0) for i in range(8)]
@@ -85,8 +79,7 @@ class TmazeSNN:
         junction = neurons["junction"].step(
             1.6 * (openness[5] + openness[2]) + 1.4 * front_close - 3.0
         )
-        # Alignment combines an open front with summed side-wall currents.
-        # There is no fixed turn duration, wheel-odometry or pose feedback.
+        # aligned when front is clear and both side walls are detected
         aligned = neurons["aligned"].step(
             4.0 * (1.0 - front_close + left_close + right_close - 1.36)
         )
@@ -107,8 +100,7 @@ class TmazeSNN:
             + scale * (2.0 * previous["stop"] + 4.0 * (turned - 1))
         )
 
-        # Signed sensor-to-motor synapses perform wall following. Their
-        # currents, rather than a geometric steering command, drive LIFs.
+        # wall-following steering current
         steering_current = (0.28 * (openness[2] - openness[5])
                             + 0.56 * (openness[1] - openness[6]))
         tonic_current = 0.85 - 0.35 * front_close
@@ -160,7 +152,6 @@ def positive_float(value: str) -> float:
 
 
 def parse_trial_message(raw: str) -> dict | None:
-    """Ignore unrelated/malformed traffic on the shared supervisor channel."""
     try:
         message = json.loads(raw)
     except (json.JSONDecodeError, TypeError):
@@ -171,17 +162,13 @@ def parse_trial_message(raw: str) -> dict | None:
     if command not in ("reset", "start", "stop"):
         return None
     if command in ("reset", "start"):
-        # bool is an int subclass, but is not a valid trial identifier.
+        # reject bool (subclass of int)
         if type(message.get("trial_id")) is not int or message["trial_id"] < 0:
             return None
     return message
 
 
 def run_supervised(threshold: float, motor_gain: float) -> None:
-    """Expose trial reset/start/stop and timestamped neural telemetry.
-
-    No maze labels, robot pose or desired direction enter the network.
-    """
     robot = WebotRobot()
     emitter = robot._robot.getDevice("emitter")
     network = TmazeSNN(threshold, motor_gain)
@@ -218,7 +205,7 @@ def run_supervised(threshold: float, motor_gain: float) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Spiking controller for the e-puck T-maze")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--demo", action="store_true", help="Use synthetic sensor readings")
     mode.add_argument("--supervised", action="store_true", help="Wait for trial messages")
@@ -262,7 +249,7 @@ def main() -> None:
                     robot.actuate(0.0, 0.0)
                     continue
                 if data["t"] <= TIME_STEP / 1000:
-                    # Allow one control step for Webots to initialise the sensors.
+                    # skip first step while Webots initialises sensors
                     continue
             wheels = network.step(data)
             if robot is not None:

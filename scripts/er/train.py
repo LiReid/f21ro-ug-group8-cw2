@@ -1,13 +1,5 @@
-"""Run one ER evolutionary training session inside Webots.
-
-Example (from the repository root):
-
-    python scripts/er/train.py --generations 40 --population 24 --seed 1
-
-The script writes a temporary world under ``_tmp/er_runs`` with the training
-arguments in the supervisor's ``controllerArgs``, starts Webots in fast/batch
-mode, and leaves the evolution log and best genome in ``results/er``.
-"""
+# run ER evolutionary training in Webots
+# e.g. python scripts/er/train.py --generations 40 --population 24 --seed 1
 
 from __future__ import annotations
 
@@ -34,7 +26,7 @@ DEFAULT_MODEL = PROJECT_ROOT / "models" / "er" / "best_genome.json"
 
 
 def parse_args(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Run ER evolutionary training in Webots")
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--population", type=int, default=24)
     parser.add_argument("--generations", type=int, default=40)

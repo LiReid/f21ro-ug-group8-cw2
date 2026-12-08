@@ -1,35 +1,4 @@
-"""Webots controller for the evolved e-puck (ER part of CW2).
-
-The robot has two modes:
-
-* **supervised** - the supervisor sends ``genes`` and ``start`` messages and
-  the robot streams back contact statistics.  This is how the GA evaluates
-  every candidate inside Webots.
-* **standalone** - ``--genome PATH --auto`` loads a saved genome and drives
-  immediately, which is convenient for recording the demo video.
-
-The controller never uses a GPS and never stores the marker or turn direction:
-the only state is the evolved memory unit (plus the current hidden layer).
-
-Communication protocol (strings over the e-puck emitter/receiver)
------------------------------------------------------------------
-supervisor -> robot
-    ``config <noise_std> <seed>``  sensor-noise perturbation for this trial
-                                   (plain text, or the JSON form accepted by
-                                   the shared evaluator, see
-                                   ``scripts/webot/README.md``)
-    ``genes <id> <gene> <gene> ...``
-    ``start <id>``
-    ``stop``
-robot -> supervisor
-    ``ack <id>``
-    ``started <id>``
-    ``stats <steps> <touch> <close> <low_drive>``
-
-Adapted from the F21RO Lab 4 ``epuck_python - ER`` starter (same device names,
-32 ms time step, emitter/receiver channels) but with a recurrent network and
-an explicit trial handshake.
-"""
+# ER e-puck controller (supervised GA mode or standalone --genome --auto)
 
 from __future__ import annotations
 
@@ -41,7 +10,7 @@ from pathlib import Path
 
 from .network import HIDDEN_UNITS, MAX_SPEED, MemoryController, genome_from_dict
 from .sensors import TOUCH_RAW, CLOSE_RAW, sensor_vector_noisy
-from scripts.webot.messages import parse_config  # shared config-message parser
+from scripts.webot.messages import parse_config
 
 TIME_STEP = 32
 STATS_EVERY = 2
@@ -90,7 +59,6 @@ class ERController:
         self.auto_start = False
         self.start_delay = 0.30
 
-    # ------------------------------------------------------------------ setup
     def load_genome(self, genome, trial_id=0):
         self.network = MemoryController(genome)
         self.network.reset()
@@ -111,13 +79,11 @@ class ERController:
         self.right_motor.setVelocity(right)
         self.last_command = (left, right)
 
-    # -------------------------------------------------------------- messaging
     def _send(self, text):
         self.emitter.send(text.encode("utf-8"))
 
     def _handle_message(self, message):
-        # The shared evaluator may send the perturbation as JSON, the ER
-        # supervisor as plain text; accept both with the shared parser.
+        # accept both JSON and plain-text config messages
         config = parse_config(message)
         if config is not None:
             self.noise_std = max(0.0, config[0])
@@ -152,7 +118,6 @@ class ERController:
             self.receiver.nextPacket()
             self._handle_message(message)
 
-    # --------------------------------------------------------------- sensing
     def _read_inputs(self):
         ground_raw = [sensor.getValue() for sensor in self.ground]
         proximity_raw = [sensor.getValue() for sensor in self.proximity]
@@ -183,7 +148,6 @@ class ERController:
         ]
         self._send("stats " + " ".join(payload))
 
-    # ------------------------------------------------------------------- loop
     def run(self):
         while self.robot.step(TIME_STEP) != -1:
             self._poll_receiver()
@@ -204,7 +168,6 @@ class ERController:
                     self._send_stats()
             else:
                 self._actuate(0.0, 0.0)
-
 
 
 def _arg_value(argv, flag):

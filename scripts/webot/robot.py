@@ -13,30 +13,11 @@ from .sensors import apply_noise, raw2distance
 #       ps4(151°)          ps3(-151°)
 #                 back (-x)
 
-# Upper bound on buffered non-config messages; only reached when a controller
-# never drains the channel (BBR) and some other node keeps broadcasting.
+# cap unread non-config messages in case a controller ignores the channel
 INBOX_LIMIT = 256
 
 
 class WebotRobot:
-    """e-puck wrapper shared by the BBR, NR and ER controllers.
-
-    ``sense()`` returns ``ps0..ps7`` (raw proximity), ``gs0..gs2`` (raw
-    ground), ``d0..d7`` (distance in metres) and ``t``.  The raw proximity
-    values are always unnoised, so contact statistics stay comparable across
-    perturbation runs; the perturbation is applied to the raw ground values
-    and to the distances (see ``sensors.apply_noise``).
-
-    Messaging: a supervisor enables perturbation for one trial by sending
-    ``config <noise_std> <seed>`` -- either plain text or the JSON form
-    ``{"type": "config", "noise": 0.02, "seed": 5}``.  The shared layer
-    consumes only those messages.  Every other message is kept, in arrival
-    order, for the controller-specific protocol and is handed out by
-    ``drain_messages()``.  Without a supervisor ``noise_std`` stays 0 and the
-    readings are exactly the ones the controllers saw before this channel
-    existed.
-    """
-
     def __init__(self):
         from controller import Robot
         self._robot = Robot()
@@ -56,7 +37,7 @@ class WebotRobot:
         for sensor in self._gs:
             sensor.enable(TIME_STEP)
 
-        # Optional perturbation / control channel (supervisor -> robot).
+        # optional supervisor channel
         self._noise_std = 0.0
         self._noise_rng = random.Random(0)
         self._inbox = []
@@ -68,13 +49,10 @@ class WebotRobot:
         if self._receiver is not None:
             self._receiver.enable(TIME_STEP)
 
-    # ------------------------------------------------------------- messaging
     def _set_noise(self, std: float, seed: int) -> None:
         self._noise_std = max(0.0, std)
         self._noise_rng = random.Random(seed)
 
-    # The parser lives in ``messages.parse_config``; the old name is kept as an
-    # alias so existing callers of ``WebotRobot._parse_config`` keep working.
     _parse_config = staticmethod(parse_config)
 
     def _poll_messages(self) -> None:
@@ -86,23 +64,13 @@ class WebotRobot:
             config = self._parse_config(message)
             if config is None:
                 if len(self._inbox) >= INBOX_LIMIT:
-                    # Safety cap: a controller that does not use the channel
-                    # (BBR) must not grow the list without bound if some other
-                    # node broadcasts.  Keep the most recent messages.
                     del self._inbox[0]
                 self._inbox.append(message)
             else:
                 self._set_noise(*config)
 
     def drain_messages(self):
-        """Return (and clear) every non-config message received so far.
-
-        Controller-specific protocols (e.g. NR's JSON ``start``/``reset``)
-        are delivered here in arrival order.  The buffer keeps at most
-        ``INBOX_LIMIT`` messages (oldest dropped first) so a controller that
-        ignores the channel cannot grow it without bound.  Controllers that
-        do not use the channel can ignore this method entirely.
-        """
+        # return and clear buffered non-config messages
         messages = self._inbox
         self._inbox = []
         return messages
