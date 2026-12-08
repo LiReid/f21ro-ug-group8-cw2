@@ -1,0 +1,14 @@
+; Copy this file to runtime.ini and adjust COMMAND to the Python 3 interpreter
+; that Webots should use (it must be able to import the Webots "controller"
+; package).  On the GRID Linux machines the default python3 works.
+[environment variables for Windows]
+PYTHONPATH = "$(WEBOTS_HOME)\lib\controller\python"
+
+[environment variables for Linux]
+PYTHONPATH = "$(WEBOTS_HOME)/lib/controller/python"
+
+[environment variables for macOS]
+PYTHONPATH = "$(WEBOTS_HOME)/Contents/lib/controller/python"
+
+[python]
+; COMMAND = C:\path\to\python.exe

@@ -1,0 +1,46 @@
+{
+  "A": {
+    "identical": {
+      "samples": 1876,
+      "neural_changed_samples": 0,
+      "wheel_changed_samples": 0,
+      "replay_sensor_sequence_unchanged": true
+    },
+    "threshold_1p2": {
+      "samples": 1876,
+      "neural_changed_samples": 1876,
+      "wheel_changed_samples": 1876,
+      "replay_sensor_sequence_unchanged": true,
+      "closed_loop_sensor_changed_samples": 1875
+    },
+    "motor_gain_1p2": {
+      "samples": 1876,
+      "neural_changed_samples": 0,
+      "wheel_changed_samples": 297,
+      "replay_sensor_sequence_unchanged": true,
+      "closed_loop_sensor_changed_samples": 1875
+    }
+  },
+  "B": {
+    "identical": {
+      "samples": 1876,
+      "neural_changed_samples": 0,
+      "wheel_changed_samples": 0,
+      "replay_sensor_sequence_unchanged": true
+    },
+    "threshold_1p2": {
+      "samples": 1876,
+      "neural_changed_samples": 1876,
+      "wheel_changed_samples": 1876,
+      "replay_sensor_sequence_unchanged": true,
+      "closed_loop_sensor_changed_samples": 1876
+    },
+    "motor_gain_1p2": {
+      "samples": 1876,
+      "neural_changed_samples": 0,
+      "wheel_changed_samples": 295,
+      "replay_sensor_sequence_unchanged": true,
+      "closed_loop_sensor_changed_samples": 1876
+    }
+  }
+}

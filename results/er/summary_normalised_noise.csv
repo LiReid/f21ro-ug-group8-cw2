@@ -1,0 +1,11 @@
+condition,maze,n,success_rate,wrong_rate,completion_time_s,path_length_m,collisions_per_trial
+standard,A,10,1.0,0.0,8.63,0.813,0.8
+standard,B,10,1.0,0.0,7.469,0.76,0.0
+robust_yaw10_noise02,A,30,1.0,0.0,8.642,0.812,0.5
+robust_yaw10_noise02,B,30,1.0,0.0,7.505,0.761,0.0
+noise005,A,5,1.0,0.0,8.666,0.81,1.2
+noise005,B,5,1.0,0.0,7.475,0.762,0.0
+yaw15,A,6,1.0,0.0,8.768,0.812,0.5
+yaw15,B,6,1.0,0.0,7.664,0.762,0.0
+deep_zone_034,A,1,1.0,0.0,8.928,0.908,1.0
+deep_zone_034,B,1,1.0,0.0,7.744,0.866,0.0

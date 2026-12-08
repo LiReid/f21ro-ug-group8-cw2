@@ -1,0 +1,20 @@
+{
+  "maze": "A",
+  "trial": 6,
+  "yaw_deg": 0.0,
+  "noise_std": 0.0,
+  "seed": 1006,
+  "success": true,
+  "success_time": 30.592000000000002,
+  "wrong_turn": false,
+  "timed_out": false,
+  "steps": 956,
+  "path_length": 0.81588,
+  "final_x": -0.30014,
+  "final_z": -0.15504,
+  "touch_steps": 0,
+  "close_steps": 0,
+  "stats_steps": 955,
+  "noise_applied": 0.0,
+  "seed_applied": 1006
+}

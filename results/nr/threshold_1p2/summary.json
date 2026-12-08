@@ -1,0 +1,36 @@
+{
+  "trial_seconds": 60.0,
+  "yaw_deg": 0,
+  "noise_std": 0,
+  "trials_per_maze": 3,
+  "mazes": {
+    "A": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_turn_rate": 0,
+      "mean_completion_time": 10.592,
+      "completion_time_sd": 0.08466404195406194,
+      "mean_path_length": 0.8972450451108833,
+      "total_touch_steps": 0,
+      "total_close_steps": 46,
+      "turn_heading_range_deg": [
+        -76.11199875731826,
+        -74.35509854439968
+      ]
+    },
+    "B": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_turn_rate": 0,
+      "mean_completion_time": 10.570666666666662,
+      "completion_time_sd": 0.07390083445628037,
+      "mean_path_length": 0.8835780894450259,
+      "total_touch_steps": 0,
+      "total_close_steps": 9,
+      "turn_heading_range_deg": [
+        74.88893300337702,
+        76.84092225299554
+      ]
+    }
+  }
+}

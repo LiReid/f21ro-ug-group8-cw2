@@ -1,0 +1,9 @@
+{
+  "trials": 3,
+  "trial_seconds": 60.0,
+  "threshold": 1.0,
+  "motor_gain": 1.2,
+  "world": "D:\\tools\\f21ro-ug-group8-cw2\\_tmp\\nr_runs\\eval_42988\\worlds\\world.wbt",
+  "yaw_deg": 0,
+  "noise_std": 0
+}

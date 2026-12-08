@@ -1,0 +1,20 @@
+{
+  "trials": 3,
+  "trial_seconds": 60.0,
+  "threshold": 1.0,
+  "motor_gain": 1.0,
+  "world": "D:\\tools\\f21ro-ug-group8-cw2\\_tmp\\nr_runs\\eval_27022\\worlds\\world.wbt",
+  "yaw_list": [
+    -10.0,
+    -5.0,
+    0.0,
+    5.0,
+    10.0
+  ],
+  "noise_list": [
+    0.0,
+    0.02
+  ],
+  "noise_seed": "1000 + trial",
+  "statistics_window": "first_success_or_trial_limit"
+}

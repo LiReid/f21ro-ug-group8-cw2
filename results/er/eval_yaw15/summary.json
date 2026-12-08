@@ -1,0 +1,77 @@
+{
+  "conditions": {
+    "yaw-15.0_noise0.000_A": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.7,
+      "completion_time": 8.747,
+      "path_length": 0.813,
+      "fitness": 177.0
+    },
+    "yaw-15.0_noise0.000_B": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.0,
+      "completion_time": 7.765,
+      "path_length": 0.762,
+      "fitness": 178.33
+    },
+    "yaw+15.0_noise0.000_A": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.3,
+      "completion_time": 8.789,
+      "path_length": 0.812,
+      "fitness": 176.96
+    },
+    "yaw+15.0_noise0.000_B": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.0,
+      "completion_time": 7.563,
+      "path_length": 0.762,
+      "fitness": 178.51
+    }
+  },
+  "overall": {
+    "A": {
+      "n": 6,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.5,
+      "completion_time": 8.768,
+      "path_length": 0.812,
+      "fitness": 176.98
+    },
+    "B": {
+      "n": 6,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.0,
+      "completion_time": 7.664,
+      "path_length": 0.762,
+      "fitness": 178.42
+    },
+    "all": {
+      "n": 12,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0
+    }
+  },
+  "mode": "eval",
+  "genome": "models/er/best_genome.json",
+  "trial_seconds": 60.0,
+  "yaw_list": [
+    -15.0,
+    15.0
+  ],
+  "noise_list": [
+    0.0
+  ],
+  "trials": 3,
+  "rows": "results/er/eval_yaw15/eval_trials.csv"
+}

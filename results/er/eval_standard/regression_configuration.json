@@ -1,0 +1,9 @@
+{
+  "config_format": "text",
+  "applied_configs": 20,
+  "all_seeds_verified": true,
+  "trial_seconds": 60,
+  "trials": 10,
+  "yaw_list": "0",
+  "noise_list": "0"
+}

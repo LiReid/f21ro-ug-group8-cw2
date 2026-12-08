@@ -1,0 +1,75 @@
+{
+  "trial_seconds": 60.0,
+  "trials_per_cell_per_maze": 5,
+  "statistics_window": "first_success_or_trial_limit",
+  "time_origin": "first_neural_sensor_sample",
+  "noise_seed": "1000 + trial",
+  "mazes": {
+    "A": {
+      "n": 5,
+      "success_rate": 1.0,
+      "wrong_turn_rate": 0,
+      "mean_completion_time": 9.024,
+      "completion_time_sd": 0.07504665215717247,
+      "mean_path_length": 0.8250018099057275,
+      "path_length_sd": 0.0025048676050746198,
+      "mean_touch_steps": 0,
+      "total_touch_steps": 0,
+      "total_close_steps": 0,
+      "turn_heading_range_deg": [
+        -77.60051930943533,
+        -68.63598129673768
+      ]
+    },
+    "B": {
+      "n": 5,
+      "success_rate": 1.0,
+      "wrong_turn_rate": 0,
+      "mean_completion_time": 8.966399999999998,
+      "completion_time_sd": 0.09438643970401074,
+      "mean_path_length": 0.8071729148762741,
+      "path_length_sd": 0.0023176736077065185,
+      "mean_touch_steps": 0,
+      "total_touch_steps": 0,
+      "total_close_steps": 0,
+      "turn_heading_range_deg": [
+        71.43851961458012,
+        79.75472120299592
+      ]
+    }
+  },
+  "conditions": {
+    "yaw+0.0_noise0.050_A": {
+      "n": 5,
+      "success_rate": 1.0,
+      "wrong_turn_rate": 0,
+      "mean_completion_time": 9.024,
+      "completion_time_sd": 0.07504665215717247,
+      "mean_path_length": 0.8250018099057275,
+      "path_length_sd": 0.0025048676050746198,
+      "mean_touch_steps": 0,
+      "total_touch_steps": 0,
+      "total_close_steps": 0,
+      "turn_heading_range_deg": [
+        -77.60051930943533,
+        -68.63598129673768
+      ]
+    },
+    "yaw+0.0_noise0.050_B": {
+      "n": 5,
+      "success_rate": 1.0,
+      "wrong_turn_rate": 0,
+      "mean_completion_time": 8.966399999999998,
+      "completion_time_sd": 0.09438643970401074,
+      "mean_path_length": 0.8071729148762741,
+      "path_length_sd": 0.0023176736077065185,
+      "mean_touch_steps": 0,
+      "total_touch_steps": 0,
+      "total_close_steps": 0,
+      "turn_heading_range_deg": [
+        71.43851961458012,
+        79.75472120299592
+      ]
+    }
+  }
+}

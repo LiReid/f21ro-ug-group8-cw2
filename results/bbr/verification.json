@@ -1,0 +1,249 @@
+{
+  "datasets": {
+    "eval_standard": {
+      "n": 20,
+      "complete": true,
+      "all_noise_and_seed_settings_audited": true,
+      "max_stats_lag_steps": 1,
+      "trial_json_sha256": {
+        "eval_standard\\runs\\A_y+0.0_n0.000_t0\\trial.json": "5c863f8a35f05f0736878681965d58f8464791db9cbad091688cfbdc39b2bad9",
+        "eval_standard\\runs\\A_y+0.0_n0.000_t1\\trial.json": "5f759a24db40e5705917568b4f0031ff034789fe3ed9ca71f6c6d56fdeb767a7",
+        "eval_standard\\runs\\A_y+0.0_n0.000_t2\\trial.json": "5864b0823c130e22099112777b5ca1b45810de063edec86da2b9c2bccfe9371d",
+        "eval_standard\\runs\\A_y+0.0_n0.000_t3\\trial.json": "4f11a39994ed6f9e3c1b2e2dad2036969da4d3e563d71e1333b1f8cb1961327c",
+        "eval_standard\\runs\\A_y+0.0_n0.000_t4\\trial.json": "fc9691bb581029506c6fd36e8351c834e11ba5e270e0857af2905ea016fa86eb",
+        "eval_standard\\runs\\A_y+0.0_n0.000_t5\\trial.json": "81b37b7a9b0c8cf24a3974bed7c4fcbac9d2fe3ddfd8f3066b67ee91da2a9eb2",
+        "eval_standard\\runs\\A_y+0.0_n0.000_t6\\trial.json": "2fc29ea0c768003919df5d87d64d6d88cd0b8bf71e9d440d8a796a498f03dcd2",
+        "eval_standard\\runs\\A_y+0.0_n0.000_t7\\trial.json": "15f42f7c732bfd15301182ad1c932f8063e1fdacb8cdeb610bda081b8cf00ae4",
+        "eval_standard\\runs\\A_y+0.0_n0.000_t8\\trial.json": "160d3ac46502761a46934db15a533df12b634202dcdfcd8fe6ac546ecb565546",
+        "eval_standard\\runs\\A_y+0.0_n0.000_t9\\trial.json": "bccae2b6a5f478ff79137d779f6fc2d75dfc5ff62c16fd5377e78d3bc1d3ec00",
+        "eval_standard\\runs\\B_y+0.0_n0.000_t0\\trial.json": "7f3082eca6d5531c7e86f072e8cbe60f827842585d12ca4618a395c574226abe",
+        "eval_standard\\runs\\B_y+0.0_n0.000_t1\\trial.json": "97a62c02aa9926468cdaf6831dcd71abf786ca091515b5f9603e968ec12273de",
+        "eval_standard\\runs\\B_y+0.0_n0.000_t2\\trial.json": "7175ee52ae4cd1f57793510b1c4e16fe83c6393b9b6d13e0f57ffc070b112c83",
+        "eval_standard\\runs\\B_y+0.0_n0.000_t3\\trial.json": "e4125b8a60b0f8e540b33a0fa7e2bad1881df6a34141d4d88973a3d219214dc6",
+        "eval_standard\\runs\\B_y+0.0_n0.000_t4\\trial.json": "c1e8048bf1070599d869e847881a5837f67cacfd1e1b96410a5b5a68335de12c",
+        "eval_standard\\runs\\B_y+0.0_n0.000_t5\\trial.json": "745e0e1fe42668598ba6a1457f937d2df3cfeb9ab107b6251d9f2824dd4edf7f",
+        "eval_standard\\runs\\B_y+0.0_n0.000_t6\\trial.json": "740a5f620c0f5e10642d63218c3b0167ec2bed321223c25b1dcfc63dd26c4976",
+        "eval_standard\\runs\\B_y+0.0_n0.000_t7\\trial.json": "4f3b802e0858f482bf7c1ebde0ed2a42c60bf6941703d7c2e61440c1fc0b2567",
+        "eval_standard\\runs\\B_y+0.0_n0.000_t8\\trial.json": "92b2c495952d235cde12f3a4754f0ec52ac300a2169709b5e94700060577185d",
+        "eval_standard\\runs\\B_y+0.0_n0.000_t9\\trial.json": "d8fa67d17282f841af87edaafda576b66ff4542ee5204ec178e24404fa4e0301"
+      },
+      "overall": {
+        "A": {
+          "n": 10,
+          "success_rate": 1.0,
+          "wrong_rate": 0,
+          "completion_time": 30.592000000000002,
+          "completion_time_sd": 0.0,
+          "path_length": 0.81588,
+          "touch_per_trial": 0,
+          "close_per_trial": 0
+        },
+        "B": {
+          "n": 10,
+          "success_rate": 1.0,
+          "wrong_rate": 0,
+          "completion_time": 30.560000000000002,
+          "completion_time_sd": 0.0,
+          "path_length": 0.80182,
+          "touch_per_trial": 0,
+          "close_per_trial": 0
+        }
+      }
+    },
+    "eval_robust": {
+      "n": 60,
+      "complete": true,
+      "all_noise_and_seed_settings_audited": true,
+      "max_stats_lag_steps": 1,
+      "trial_json_sha256": {
+        "eval_robust\\runs\\A_y-10.0_n0.000_t0\\trial.json": "a36bbb90d856497cb9f73086f2143b177113bbef862c66730de8b0bdddfb24c9",
+        "eval_robust\\runs\\A_y-10.0_n0.000_t1\\trial.json": "d0bd9697613a9bc0d303344df77d3dc6631f674c0e806e7d4c110e8dcc5a2b64",
+        "eval_robust\\runs\\A_y-10.0_n0.000_t2\\trial.json": "d466eab2d81a8a4259f7e79af6ab2e97da4387e9fa7e031fb77dba8991f21957",
+        "eval_robust\\runs\\A_y-10.0_n0.020_t0\\trial.json": "52805809570143fd654c12b9ebdbeb9c2514a0496bd790a04193e08676eddcfc",
+        "eval_robust\\runs\\A_y-10.0_n0.020_t1\\trial.json": "24abda0f5b44a3e90fa53c0599850b05533086e3d7d13c4cd7470c0b2bdc1d3a",
+        "eval_robust\\runs\\A_y-10.0_n0.020_t2\\trial.json": "35a7e79e7e904b135f967ebaff3c017d42ae73f09331a4d14f1d8ea3b456b386",
+        "eval_robust\\runs\\A_y-5.0_n0.000_t0\\trial.json": "1eb9c8f6778baf9edb8224bcdae42463bb2550b460b8eb666e67962928043c6a",
+        "eval_robust\\runs\\A_y-5.0_n0.000_t1\\trial.json": "e3f12e621eae253614bab559e1ce9142739867f92ac32e4c360397656a224dcd",
+        "eval_robust\\runs\\A_y-5.0_n0.000_t2\\trial.json": "4465850c53faf9fe791a01d6bda6135ca282cf91a70667dbe4cb16dd51c1ead8",
+        "eval_robust\\runs\\A_y-5.0_n0.020_t0\\trial.json": "507f61bce948967e361cf06603dd282d6c5b621c7e58ec19bc42ce78416fb71a",
+        "eval_robust\\runs\\A_y-5.0_n0.020_t1\\trial.json": "363da9e2e279475ead2813f3b716e9fd52eed2e67ecbb4ddd0c60e8e76cdb5f8",
+        "eval_robust\\runs\\A_y-5.0_n0.020_t2\\trial.json": "416e405401990f6f26b340ca0de49312ffcfedaa729fb8ddbb904cc2ced5638b",
+        "eval_robust\\runs\\A_y+0.0_n0.000_t0\\trial.json": "5c863f8a35f05f0736878681965d58f8464791db9cbad091688cfbdc39b2bad9",
+        "eval_robust\\runs\\A_y+0.0_n0.000_t1\\trial.json": "5f759a24db40e5705917568b4f0031ff034789fe3ed9ca71f6c6d56fdeb767a7",
+        "eval_robust\\runs\\A_y+0.0_n0.000_t2\\trial.json": "5864b0823c130e22099112777b5ca1b45810de063edec86da2b9c2bccfe9371d",
+        "eval_robust\\runs\\A_y+0.0_n0.020_t0\\trial.json": "5e2aace2b60b585ab9cbdd3bda278d2d156e9d761b04bfc8715dd7b024636274",
+        "eval_robust\\runs\\A_y+0.0_n0.020_t1\\trial.json": "0e8035ed10bae6fc3c139dc33dff5588d64b1387145e78586e73904b1fef6aa0",
+        "eval_robust\\runs\\A_y+0.0_n0.020_t2\\trial.json": "48d7858ec5ee42107ddc737354dfe13ce81b998b26f11ca3edda026e8677c914",
+        "eval_robust\\runs\\A_y+5.0_n0.000_t0\\trial.json": "194ce8541300e971518efe82b059022e4122ae61cc3c2a141edbae2308069d59",
+        "eval_robust\\runs\\A_y+5.0_n0.000_t1\\trial.json": "0de7ab3e8e8def5dadd629a74d58186c6284c55f9b31653ba26250d4a50e51d5",
+        "eval_robust\\runs\\A_y+5.0_n0.000_t2\\trial.json": "ffb07c2185b71aa74c89d0c1a18f942e96d2f3032f5d3b24df66aff5406d13dc",
+        "eval_robust\\runs\\A_y+5.0_n0.020_t0\\trial.json": "4a1ac23fe2e00e6844fbdce0d92f5aa210cade37b9265e63b126e2cfa14054c8",
+        "eval_robust\\runs\\A_y+5.0_n0.020_t1\\trial.json": "c56df378f000e7ebc87b10e0ff1c5a027d5af302a2a91a9a935330c6a11ccd48",
+        "eval_robust\\runs\\A_y+5.0_n0.020_t2\\trial.json": "5e44eb5f49da350e61732b75d2f8310e7a4172e0b6579b931c5dfed303185b94",
+        "eval_robust\\runs\\A_y+10.0_n0.000_t0\\trial.json": "535829e7744e3d48b4f8d49263b829c7cbe839cdc96e5e8353b8ff5b4ad3dec9",
+        "eval_robust\\runs\\A_y+10.0_n0.000_t1\\trial.json": "740431d4a822343c93b4d6acd50baccc6f33933dee1a0cc03844c666ad61d86c",
+        "eval_robust\\runs\\A_y+10.0_n0.000_t2\\trial.json": "f3c5cb2c834a2ee25d1e4102c7854640b27ebab067f383fdba001f0867baa1c8",
+        "eval_robust\\runs\\A_y+10.0_n0.020_t0\\trial.json": "cb17e09492fde0d7eb288bc2b782a9cd10a7ef6b023c3a7625233fbfbf75d764",
+        "eval_robust\\runs\\A_y+10.0_n0.020_t1\\trial.json": "74b0642181a6cfd640e5edb36753a1235cdfa690f8e95f33147565788d1924af",
+        "eval_robust\\runs\\A_y+10.0_n0.020_t2\\trial.json": "c69951dafed9fe13eaf67de8b92d37694011503a9b5fb6eb5e12cc2370948d17",
+        "eval_robust\\runs\\B_y-10.0_n0.000_t0\\trial.json": "71eb871009cfec382dabd04298eb9e7e782a8bd8a51d67597960f5f573d93bfd",
+        "eval_robust\\runs\\B_y-10.0_n0.000_t1\\trial.json": "fcfb6c2c3b31081be11ff649211ca449a2464ba739873f990c7b97a1ba866986",
+        "eval_robust\\runs\\B_y-10.0_n0.000_t2\\trial.json": "b8a55449439d7766980db62088dfff0242414146f8fcbfb23677b0dfa7e7ad7b",
+        "eval_robust\\runs\\B_y-10.0_n0.020_t0\\trial.json": "1a78cdcc5b45c363db4b827e22c32be6b949ea87cfa60b4d1128ac1a8d3511fa",
+        "eval_robust\\runs\\B_y-10.0_n0.020_t1\\trial.json": "6aefad6bef986932f0861fc5623ad151197c39642a00c2de0aa826b0674a887d",
+        "eval_robust\\runs\\B_y-10.0_n0.020_t2\\trial.json": "e62162342c9b16a08188b914944d381a49d8af0afbadd158080ff4de6b64d6f0",
+        "eval_robust\\runs\\B_y-5.0_n0.000_t0\\trial.json": "7c423eb22445e33b1eae28a62eeab337a91472f261a1b1966a5e7a80a630d1ff",
+        "eval_robust\\runs\\B_y-5.0_n0.000_t1\\trial.json": "41e7ebfb5e3b8810d342040e88ebba93ebd517ccb4d375b2c89dda21cb69d552",
+        "eval_robust\\runs\\B_y-5.0_n0.000_t2\\trial.json": "30ada601ad1bc7cfed39cc414ae741ab4645bdaa8d667e14590e5359c4fcc350",
+        "eval_robust\\runs\\B_y-5.0_n0.020_t0\\trial.json": "0cf1c31cd5e3750a790aeb0313685f9d63de72aa736fc8314fbd95315697a4f6",
+        "eval_robust\\runs\\B_y-5.0_n0.020_t1\\trial.json": "a6c5e4b084feea748db739012482aecf3534dd9b54687af1174cbed62d90d435",
+        "eval_robust\\runs\\B_y-5.0_n0.020_t2\\trial.json": "1733b00405d5c11da59094b31709affa0cd50a2086e0d885de92f56d091663a0",
+        "eval_robust\\runs\\B_y+0.0_n0.000_t0\\trial.json": "7f3082eca6d5531c7e86f072e8cbe60f827842585d12ca4618a395c574226abe",
+        "eval_robust\\runs\\B_y+0.0_n0.000_t1\\trial.json": "97a62c02aa9926468cdaf6831dcd71abf786ca091515b5f9603e968ec12273de",
+        "eval_robust\\runs\\B_y+0.0_n0.000_t2\\trial.json": "7175ee52ae4cd1f57793510b1c4e16fe83c6393b9b6d13e0f57ffc070b112c83",
+        "eval_robust\\runs\\B_y+0.0_n0.020_t0\\trial.json": "1b7c63ce06c9fe5efa86f525b7591301a001152608597eb1b144a34d8b5b6cf7",
+        "eval_robust\\runs\\B_y+0.0_n0.020_t1\\trial.json": "1160354f09096c7ee0a9fc529b4c0473b24a6304de80110a3c1bf34ac5dfa866",
+        "eval_robust\\runs\\B_y+0.0_n0.020_t2\\trial.json": "4d8b8dcb12d063df1d919100d1cb3ec52982f34cc65652f0e2a1eb7a67669a11",
+        "eval_robust\\runs\\B_y+5.0_n0.000_t0\\trial.json": "41d650cc4bb59d131c0e221bec77f068bc74b4bd8b1de93e8063406bbe5fbc89",
+        "eval_robust\\runs\\B_y+5.0_n0.000_t1\\trial.json": "0d78cca7ba2f1487cea1892fbd185f31e0089867801f2eb34867c45b7ebf64b3",
+        "eval_robust\\runs\\B_y+5.0_n0.000_t2\\trial.json": "20e60534ef062c6f56d150e05cfead28cafd6d68954ca8275d1fc1836377c448",
+        "eval_robust\\runs\\B_y+5.0_n0.020_t0\\trial.json": "ea51aee0a8b7e516f45d44618556dcc971fb197b8bb68f5c4e39fa3899badd17",
+        "eval_robust\\runs\\B_y+5.0_n0.020_t1\\trial.json": "05946ca60ca4de03deb9bcf5c2e9edecbdaaa34ab514de22fe7b352f75a44d0b",
+        "eval_robust\\runs\\B_y+5.0_n0.020_t2\\trial.json": "2ffb0363406d0b5223efa3b22d6742f9bea0877bf7d56df14a39edf4c0acb37a",
+        "eval_robust\\runs\\B_y+10.0_n0.000_t0\\trial.json": "ee4410359046c7f02358da002253e9f83b433aeab767a36668988687c1d87188",
+        "eval_robust\\runs\\B_y+10.0_n0.000_t1\\trial.json": "3d2c5fd9715e6586636f47904d15035ed6a7d4fc201cce8128afdd302e120912",
+        "eval_robust\\runs\\B_y+10.0_n0.000_t2\\trial.json": "208801138f0dceea9a00d0ca85ded132ef46073e55cfdaaff91ec2e23ca9e1e0",
+        "eval_robust\\runs\\B_y+10.0_n0.020_t0\\trial.json": "06408b82f15caa0729741045647efb486eb1f48e2b94c0ede75f38e10a65ea0f",
+        "eval_robust\\runs\\B_y+10.0_n0.020_t1\\trial.json": "b72947bd38e03feb748b239efafdb32a70f4101c70d8894e6d64f4c38afadb3c",
+        "eval_robust\\runs\\B_y+10.0_n0.020_t2\\trial.json": "ee7ec734427581239088badcca6b30d0b25d8ee0fd56cc6aa612067ff6263dee"
+      },
+      "overall": {
+        "A": {
+          "n": 30,
+          "success_rate": 0.9666666666666667,
+          "wrong_rate": 0.03333333333333333,
+          "completion_time": 30.637241379310346,
+          "completion_time_sd": 0.0899085468575114,
+          "path_length": 0.8171043333333333,
+          "touch_per_trial": 0,
+          "close_per_trial": 0
+        },
+        "B": {
+          "n": 30,
+          "success_rate": 1.0,
+          "wrong_rate": 0,
+          "completion_time": 30.513066666666667,
+          "completion_time_sd": 0.14378118752137659,
+          "path_length": 0.8006206666666666,
+          "touch_per_trial": 0,
+          "close_per_trial": 0
+        }
+      }
+    },
+    "eval_noise05": {
+      "n": 10,
+      "complete": true,
+      "all_noise_and_seed_settings_audited": true,
+      "max_stats_lag_steps": 1,
+      "trial_json_sha256": {
+        "eval_noise05\\runs\\A_y+0.0_n0.050_t0\\trial.json": "68b7be262bdfea873c11e9cf0da1caab20bf474b66b173b7bb88ff0edeb44811",
+        "eval_noise05\\runs\\A_y+0.0_n0.050_t1\\trial.json": "1b3ff1871b1f3890ee4f56c1dada9746f7dbf9af50756bf58e622bf86ecafa35",
+        "eval_noise05\\runs\\A_y+0.0_n0.050_t2\\trial.json": "4be83a20c4c36d6bfb32aaf2c7cdd13cc27c7a6d569d4736192d00fcddd9f6e8",
+        "eval_noise05\\runs\\A_y+0.0_n0.050_t3\\trial.json": "bb22f44d9bbec50208e184a883d1a667bceffe3b1865cdb959abaf6644183933",
+        "eval_noise05\\runs\\A_y+0.0_n0.050_t4\\trial.json": "60de578b56be7133a0e739b37329e378fda9822a43ee65f12914a616d4f627e8",
+        "eval_noise05\\runs\\B_y+0.0_n0.050_t0\\trial.json": "fd165de8c7f4ec049fa69103e2aa7a0523a4289d2b1c8ba18b00d575d655a6c9",
+        "eval_noise05\\runs\\B_y+0.0_n0.050_t1\\trial.json": "2b49215625e4ff4d1b22961b1f7df25b74797b76762168f50d642e5bd144f7dd",
+        "eval_noise05\\runs\\B_y+0.0_n0.050_t2\\trial.json": "b646d16e397ed0163b036db6d2f5c933a78d1f4b3439e493704c7088429b03f2",
+        "eval_noise05\\runs\\B_y+0.0_n0.050_t3\\trial.json": "9b1ae567cce8d75f45f00f4ad1976e0934d5848eb516b159ba5a19c13e165bb7",
+        "eval_noise05\\runs\\B_y+0.0_n0.050_t4\\trial.json": "93fef243d65b252f86682807c6a0e95b80b6c2bfdcd9d635ece6b44ab587e7a8"
+      },
+      "overall": {
+        "A": {
+          "n": 5,
+          "success_rate": 1.0,
+          "wrong_rate": 0,
+          "completion_time": 30.592000000000002,
+          "completion_time_sd": 0.09863062404750256,
+          "path_length": 0.8158799999999999,
+          "touch_per_trial": 0,
+          "close_per_trial": 0
+        },
+        "B": {
+          "n": 5,
+          "success_rate": 1.0,
+          "wrong_rate": 0,
+          "completion_time": 30.329600000000003,
+          "completion_time_sd": 0.12058523956106745,
+          "path_length": 0.797606,
+          "touch_per_trial": 0,
+          "close_per_trial": 18.8
+        }
+      }
+    },
+    "eval_yaw15": {
+      "n": 12,
+      "complete": true,
+      "all_noise_and_seed_settings_audited": true,
+      "max_stats_lag_steps": 1,
+      "trial_json_sha256": {
+        "eval_yaw15\\runs\\A_y-15.0_n0.000_t0\\trial.json": "3611c0dff4d33fd12365629050060582e5511b9f6ebf5aa4e7ed443b5186d062",
+        "eval_yaw15\\runs\\A_y-15.0_n0.000_t1\\trial.json": "c1e2f129d84302fba99c17037efaa8983ac4acd5e4a7e216cf1434413dd3f26a",
+        "eval_yaw15\\runs\\A_y-15.0_n0.000_t2\\trial.json": "db0ec4777d5f62071e1b88ec14f5665f634cd30de5bf47b1e06b5c203fb03d12",
+        "eval_yaw15\\runs\\A_y+15.0_n0.000_t0\\trial.json": "8c9cfc5f69205a8623e57ed5294c17441d067cdccbfde53bb285e1e3ccb77e10",
+        "eval_yaw15\\runs\\A_y+15.0_n0.000_t1\\trial.json": "087dc068c992f4ca7bcd47db96661e3e5fcdb1058c37142af0a6c41d2097e805",
+        "eval_yaw15\\runs\\A_y+15.0_n0.000_t2\\trial.json": "9fa0587b9fccd1a4fb70ecc36bc6334c7ab373637d17e84b0736e0dff56d8b80",
+        "eval_yaw15\\runs\\B_y-15.0_n0.000_t0\\trial.json": "70bca6d25dc8824a9371011293c5b0de6fb394d957b0e15f5b08b032b23e53d0",
+        "eval_yaw15\\runs\\B_y-15.0_n0.000_t1\\trial.json": "aa3d46cc0a281851cc2a1968c21387eb6ef22172531831a7b20054e4fadbda95",
+        "eval_yaw15\\runs\\B_y-15.0_n0.000_t2\\trial.json": "c157fab16418f7d05a207d4d0663b6abc49a2515cde4708053480b5a2b05bfbe",
+        "eval_yaw15\\runs\\B_y+15.0_n0.000_t0\\trial.json": "61baca83be6e748d1d24849c1c60a76cb7a7820efab3080083febad240a06fca",
+        "eval_yaw15\\runs\\B_y+15.0_n0.000_t1\\trial.json": "67b5b9c58fd4e92b1b353e4c0c275abf1ab9be54043a3c6c29c3592ed9c59b38",
+        "eval_yaw15\\runs\\B_y+15.0_n0.000_t2\\trial.json": "ae008587ad0050bca9ffff14eec9d5559c2a2f9353b2fe9d9a21a4086cd6bba7"
+      },
+      "overall": {
+        "A": {
+          "n": 6,
+          "success_rate": 1.0,
+          "wrong_rate": 0,
+          "completion_time": 30.784,
+          "completion_time_sd": 0.21032546208198202,
+          "path_length": 0.816165,
+          "touch_per_trial": 0,
+          "close_per_trial": 0
+        },
+        "B": {
+          "n": 6,
+          "success_rate": 1.0,
+          "wrong_rate": 0,
+          "completion_time": 30.704,
+          "completion_time_sd": 0.15774409656148602,
+          "path_length": 0.8010349999999999,
+          "touch_per_trial": 0,
+          "close_per_trial": 0
+        }
+      }
+    }
+  },
+  "failure_trials": [
+    {
+      "group": "eval_robust",
+      "maze": "A",
+      "trial": 1,
+      "yaw_deg": -5.0,
+      "noise_std": 0.02,
+      "seed": 1001,
+      "success": false,
+      "success_time": null,
+      "wrong_turn": true,
+      "timed_out": true,
+      "steps": 1875,
+      "path_length": 0.86166,
+      "final_x": 0.36342,
+      "final_z": -0.15471,
+      "touch_steps": 0,
+      "close_steps": 0,
+      "stats_steps": 1874,
+      "noise_applied": 0.02,
+      "seed_applied": 1001
+    }
+  ]
+}

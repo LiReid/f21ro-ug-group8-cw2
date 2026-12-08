@@ -1,0 +1,58 @@
+{
+  "conditions": {
+    "yaw+0.0_noise0.050_A": {
+      "n": 5,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 1.2,
+      "completion_time": 8.666,
+      "path_length": 0.81,
+      "fitness": 176.83
+    },
+    "yaw+0.0_noise0.050_B": {
+      "n": 5,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.0,
+      "completion_time": 7.475,
+      "path_length": 0.762,
+      "fitness": 178.44
+    }
+  },
+  "overall": {
+    "A": {
+      "n": 5,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 1.2,
+      "completion_time": 8.666,
+      "path_length": 0.81,
+      "fitness": 176.83
+    },
+    "B": {
+      "n": 5,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.0,
+      "completion_time": 7.475,
+      "path_length": 0.762,
+      "fitness": 178.44
+    },
+    "all": {
+      "n": 10,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0
+    }
+  },
+  "mode": "eval",
+  "genome": "D:\\Projects\\pycharm_projects\\f21ro-ug-group8-cw2\\models\\er\\best_genome.json",
+  "trial_seconds": 60.0,
+  "yaw_list": [
+    0.0
+  ],
+  "noise_list": [
+    0.05
+  ],
+  "trials": 5,
+  "rows": "D:\\Projects\\pycharm_projects\\f21ro-ug-group8-cw2\\results\\er\\eval_noise05\\eval_trials.csv"
+}

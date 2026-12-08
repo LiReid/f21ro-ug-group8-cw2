@@ -1,0 +1,9 @@
+condition,maze,n,success_rate,wrong_rate,completion_time_s,completion_time_sd,path_length_m,touch_per_trial,close_per_trial
+standard,A,10,1.0,0.0,30.592,0.0,0.81588,0,0
+standard,B,10,1.0,0.0,30.560,0.0,0.80182,0,0
+robust_yaw10_noise02,A,30,0.9667,0.0333,30.637,0.0899,0.81710,0,0
+robust_yaw10_noise02,B,30,1.0,0.0,30.513,0.1438,0.80062,0,0
+noise005,A,5,1.0,0.0,30.592,0.0986,0.81588,0,0
+noise005,B,5,1.0,0.0,30.330,0.1206,0.79761,0,18.8
+yaw15,A,6,1.0,0.0,30.784,0.2103,0.81617,0,0
+yaw15,B,6,1.0,0.0,30.704,0.1577,0.80103,0,0

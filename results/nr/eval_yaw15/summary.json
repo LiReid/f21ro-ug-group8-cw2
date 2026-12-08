@@ -1,0 +1,107 @@
+{
+  "trial_seconds": 60.0,
+  "trials_per_cell_per_maze": 3,
+  "statistics_window": "first_success_or_trial_limit",
+  "time_origin": "first_neural_sensor_sample",
+  "noise_seed": "1000 + trial",
+  "mazes": {
+    "A": {
+      "n": 6,
+      "success_rate": 1.0,
+      "wrong_turn_rate": 0,
+      "mean_completion_time": 8.997333333333334,
+      "completion_time_sd": 0.1059710652332366,
+      "mean_path_length": 0.8243809854867057,
+      "path_length_sd": 0.0025441483947017418,
+      "mean_touch_steps": 0,
+      "total_touch_steps": 0,
+      "total_close_steps": 0,
+      "turn_heading_range_deg": [
+        -81.7059608839767,
+        -71.33121970098907
+      ]
+    },
+    "B": {
+      "n": 6,
+      "success_rate": 1.0,
+      "wrong_turn_rate": 0,
+      "mean_completion_time": 9.071999999999994,
+      "completion_time_sd": 0.08282994627548464,
+      "mean_path_length": 0.8077390284814248,
+      "path_length_sd": 0.0020373070006101494,
+      "mean_touch_steps": 0,
+      "total_touch_steps": 0,
+      "total_close_steps": 0,
+      "turn_heading_range_deg": [
+        72.912676661633,
+        77.13417147881707
+      ]
+    }
+  },
+  "conditions": {
+    "yaw-15.0_noise0.000_A": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_turn_rate": 0,
+      "mean_completion_time": 8.938666666666666,
+      "completion_time_sd": 0.13322662396583332,
+      "mean_path_length": 0.8235582371050526,
+      "path_length_sd": 0.003728173982532809,
+      "mean_touch_steps": 0,
+      "total_touch_steps": 0,
+      "total_close_steps": 0,
+      "turn_heading_range_deg": [
+        -81.7059608839767,
+        -71.77122582634436
+      ]
+    },
+    "yaw-15.0_noise0.000_B": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_turn_rate": 0,
+      "mean_completion_time": 9.130666666666665,
+      "completion_time_sd": 0.06661331198293394,
+      "mean_path_length": 0.8091541101674118,
+      "path_length_sd": 0.0014002762105537255,
+      "mean_touch_steps": 0,
+      "total_touch_steps": 0,
+      "total_close_steps": 0,
+      "turn_heading_range_deg": [
+        72.912676661633,
+        74.5627343114682
+      ]
+    },
+    "yaw+15.0_noise0.000_A": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_turn_rate": 0,
+      "mean_completion_time": 9.056000000000003,
+      "completion_time_sd": 3.2818563180946156e-14,
+      "mean_path_length": 0.8252037338683587,
+      "path_length_sd": 0.0005016988071401711,
+      "mean_touch_steps": 0,
+      "total_touch_steps": 0,
+      "total_close_steps": 0,
+      "turn_heading_range_deg": [
+        -74.30729386513586,
+        -71.33121970098907
+      ]
+    },
+    "yaw+15.0_noise0.000_B": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_turn_rate": 0,
+      "mean_completion_time": 9.013333333333321,
+      "completion_time_sd": 0.048880807412810395,
+      "mean_path_length": 0.8063239467954378,
+      "path_length_sd": 0.0015519044870570787,
+      "mean_touch_steps": 0,
+      "total_touch_steps": 0,
+      "total_close_steps": 0,
+      "turn_heading_range_deg": [
+        73.99040798440815,
+        77.13417147881707
+      ]
+    }
+  }
+}

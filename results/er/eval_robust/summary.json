@@ -1,0 +1,225 @@
+{
+  "conditions": {
+    "yaw-10.0_noise0.000_A": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.0,
+      "completion_time": 8.661,
+      "path_length": 0.811,
+      "fitness": 177.26
+    },
+    "yaw-10.0_noise0.000_B": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.0,
+      "completion_time": 7.488,
+      "path_length": 0.761,
+      "fitness": 178.47
+    },
+    "yaw-10.0_noise0.020_A": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.3,
+      "completion_time": 8.715,
+      "path_length": 0.814,
+      "fitness": 177.2
+    },
+    "yaw-10.0_noise0.020_B": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.0,
+      "completion_time": 7.584,
+      "path_length": 0.761,
+      "fitness": 178.29
+    },
+    "yaw-5.0_noise0.000_A": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.3,
+      "completion_time": 8.811,
+      "path_length": 0.811,
+      "fitness": 176.89
+    },
+    "yaw-5.0_noise0.000_B": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.0,
+      "completion_time": 7.595,
+      "path_length": 0.762,
+      "fitness": 178.42
+    },
+    "yaw-5.0_noise0.020_A": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.3,
+      "completion_time": 8.672,
+      "path_length": 0.813,
+      "fitness": 177.14
+    },
+    "yaw-5.0_noise0.020_B": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.0,
+      "completion_time": 7.456,
+      "path_length": 0.761,
+      "fitness": 178.42
+    },
+    "yaw+0.0_noise0.000_A": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.7,
+      "completion_time": 8.661,
+      "path_length": 0.813,
+      "fitness": 177.03
+    },
+    "yaw+0.0_noise0.000_B": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.0,
+      "completion_time": 7.392,
+      "path_length": 0.761,
+      "fitness": 178.57
+    },
+    "yaw+0.0_noise0.020_A": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.0,
+      "completion_time": 8.704,
+      "path_length": 0.81,
+      "fitness": 177.15
+    },
+    "yaw+0.0_noise0.020_B": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.0,
+      "completion_time": 7.445,
+      "path_length": 0.761,
+      "fitness": 178.47
+    },
+    "yaw+5.0_noise0.000_A": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.7,
+      "completion_time": 8.768,
+      "path_length": 0.813,
+      "fitness": 176.92
+    },
+    "yaw+5.0_noise0.000_B": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.0,
+      "completion_time": 7.488,
+      "path_length": 0.762,
+      "fitness": 178.56
+    },
+    "yaw+5.0_noise0.020_A": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.7,
+      "completion_time": 8.672,
+      "path_length": 0.812,
+      "fitness": 176.96
+    },
+    "yaw+5.0_noise0.020_B": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.0,
+      "completion_time": 7.541,
+      "path_length": 0.76,
+      "fitness": 178.4
+    },
+    "yaw+10.0_noise0.000_A": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.0,
+      "completion_time": 8.672,
+      "path_length": 0.812,
+      "fitness": 177.21
+    },
+    "yaw+10.0_noise0.000_B": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.0,
+      "completion_time": 7.392,
+      "path_length": 0.76,
+      "fitness": 178.53
+    },
+    "yaw+10.0_noise0.020_A": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.7,
+      "completion_time": 8.693,
+      "path_length": 0.813,
+      "fitness": 177.02
+    },
+    "yaw+10.0_noise0.020_B": {
+      "n": 3,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.0,
+      "completion_time": 7.456,
+      "path_length": 0.761,
+      "fitness": 178.52
+    }
+  },
+  "overall": {
+    "A": {
+      "n": 30,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.4,
+      "completion_time": 8.703,
+      "path_length": 0.812,
+      "fitness": 177.08
+    },
+    "B": {
+      "n": 30,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0,
+      "collisions": 0.0,
+      "completion_time": 7.484,
+      "path_length": 0.761,
+      "fitness": 178.47
+    },
+    "all": {
+      "n": 60,
+      "success_rate": 1.0,
+      "wrong_rate": 0.0
+    }
+  },
+  "mode": "eval",
+  "genome": "models/er/best_genome.json",
+  "trial_seconds": 60.0,
+  "yaw_list": [
+    -10.0,
+    -5.0,
+    0.0,
+    5.0,
+    10.0
+  ],
+  "noise_list": [
+    0.0,
+    0.02
+  ],
+  "trials": 3,
+  "rows": "results/er/eval_robust/eval_trials.csv"
+}
