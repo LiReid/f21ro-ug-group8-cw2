@@ -75,6 +75,7 @@ controllers/ : webot controllers
 worlds/ : webot worlds
 ```
 
+For more details, see README in each floder.
 
 ## How to run?
 Change the controller in webot, then restart the world.
