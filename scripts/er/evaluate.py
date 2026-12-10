@@ -1,15 +1,3 @@
-"""Evaluate a saved ER genome in Webots and write trial tables.
-
-Examples
-
-    python scripts/er/evaluate.py --genome models/er/best_genome.json
-    python scripts/er/evaluate.py --trials 5 --yaw-list=-10,-5,0,5,10 \
-        --noise-list=0,0.02 --trial-seconds 60 --trace
-
-The supervisor runs every trial inside Webots and writes
-``results/er/eval/eval_trials.csv`` plus ``summary.json``.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -22,12 +10,21 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from scripts.er._webots import (  # noqa: E402
+from scripts.er._webots import (
     fail_with_log,
     prepare_world,
     read_summary,
     run_webots,
 )
+
+# Evaluate a saved ER genome in Webots and write trial tables.
+
+# commands:
+# python scripts/er/evaluate.py --genome models/er/best_genome.json
+# python scripts/er/evaluate.py --trials 5 --yaw-list=-10,-5,0,5,10 --noise-list=0,0.02 --trial-seconds 60 --trace
+
+# The supervisor runs every trial inside Webots and writes ``results/er/eval/eval_trials.csv`` plus ``summary.json``.
+
 
 DEFAULT_MODEL = PROJECT_ROOT / "models" / "er" / "best_genome.json"
 
@@ -96,3 +93,5 @@ def main(argv=None):
 
 if __name__ == "__main__":
     sys.exit(main())
+
+# reviewed by Renjie Li in 26/12/10 18:14

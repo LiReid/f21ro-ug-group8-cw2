@@ -1,20 +1,20 @@
-# ER e-puck controller (supervised GA mode or standalone --genome --auto)
-
 from __future__ import annotations
 
 import json
-import math
 import random
 import sys
 from pathlib import Path
 
+from scripts.webot.messages import parse_config
 from .network import HIDDEN_UNITS, MAX_SPEED, MemoryController, genome_from_dict
 from .sensors import TOUCH_RAW, CLOSE_RAW, sensor_vector_noisy
-from scripts.webot.messages import parse_config
 
 TIME_STEP = 32
 STATS_EVERY = 2
 DEFAULT_MODEL = Path(__file__).resolve().parents[2] / "models" / "er" / "best_genome.json"
+
+
+# er controller (task 2)
 
 
 def clamp(value, low, high):
@@ -207,3 +207,5 @@ def main(argv=None):
 
 if __name__ == "__main__":
     main()
+
+# reviewed by Renjie Li in 26/12/10 18:08

@@ -1,8 +1,8 @@
-# T-maze geometry and fitness scoring
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+
+# T-maze geometry and fitness scoring
 
 # start pose from Lab 4 supervisor
 START_X = 0.007
@@ -19,6 +19,7 @@ SUCCESS_ABS_X = 0.300
 
 @dataclass
 class TrialMetrics:
+    # variables
     maze: str = "A"  # "A" (turn left) or "B" (turn right)
     side: int = -1  # required x sign: -1 left, +1 right
     success: bool = False
@@ -75,9 +76,9 @@ def potential(x, z, side):
 
 def is_success(x, z, side, threshold=SUCCESS_ABS_X):
     return (
-        side * x > 0.0
-        and abs(x) >= threshold
-        and CROSSBAR_Z_MIN <= z <= -0.050
+            side * x > 0.0
+            and abs(x) >= threshold
+            and CROSSBAR_Z_MIN <= z <= -0.050
     )
 
 
@@ -97,3 +98,5 @@ def score(metrics, trial_seconds):
     value -= 0.05 * metrics.low_drive_steps
     value -= 2.0  # small constant time penalty
     return value
+
+# reviewed by Renjie Li in 26/12/10 18:32

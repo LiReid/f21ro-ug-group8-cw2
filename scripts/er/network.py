@@ -1,11 +1,11 @@
-# memory-augmented MLP controller for the T-maze
-# 11 sensors + 1 bistable memory unit -> 8 tanh hidden -> (drive, turn)
-
 from __future__ import annotations
 
 import math
 
 from .sensors import SENSOR_COUNT
+
+# memory-augmented MLP controller for the T-maze
+# 11 sensors + 1 bistable memory unit -> 8 tanh hidden -> (drive, turn)
 
 HIDDEN_UNITS = 8
 OUTPUT_UNITS = 2  # drive, turn
@@ -16,11 +16,11 @@ INPUT_UNITS = SENSOR_COUNT + 1  # 11 sensors + memory
 # genome layout: memory (a, b, c), W_in, b_h, W_out, b_out
 MEMORY_GENES = 3
 GENOME_SIZE = (
-    MEMORY_GENES
-    + HIDDEN_UNITS * INPUT_UNITS
-    + HIDDEN_UNITS
-    + OUTPUT_UNITS * HIDDEN_UNITS
-    + OUTPUT_UNITS
+        MEMORY_GENES
+        + HIDDEN_UNITS * INPUT_UNITS
+        + HIDDEN_UNITS
+        + OUTPUT_UNITS * HIDDEN_UNITS
+        + OUTPUT_UNITS
 )
 
 GENE_MIN = -3.0
@@ -137,3 +137,5 @@ def genome_from_dict(data):
             f"model has {len(genes)} genes but this controller expects {GENOME_SIZE}"
         )
     return genes
+
+# reviewed by Renjie Li in 26/12/10 18:35

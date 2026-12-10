@@ -1,4 +1,5 @@
 # helpers for launching Webots from ER scripts
+# AI generated for main controller(webot)
 
 from __future__ import annotations
 
@@ -132,3 +133,5 @@ def fail_with_log(log_path, message):
     print(f"[er-run] last lines of {log_path}:", file=sys.stderr)
     print(tail(log_path), file=sys.stderr)
     return 1
+
+# reviewed by Renjie Li in 26/12/10 18:20

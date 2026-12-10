@@ -87,10 +87,10 @@ And do not remove the runtime.ini in controller folder, otherwise webot cant fin
 
 ## AI statement
 These files use generative AI tools:
-- scripts/bbr/evaluate.py
-- scripts/bbr/supervisor.py
-- scripts/er/evaluate.py
-- scripts/er/supervisor.py
+- scripts/bbr/evaluate.py and scripts/bbr/supervisor.py :
+- scripts/er/_webots.py: for webot interface
+- scripts/er/plots.py: visualize training results
+- scripts/er/evaluate.py and scripts/er/supervisor.py
 - scripts/nr/evaluate.py
 - scripts/nr/supervisor.py
 - scripts/webot/messages.py

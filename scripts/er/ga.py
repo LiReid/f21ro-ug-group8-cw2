@@ -1,5 +1,3 @@
-# genetic algorithm operators for the ER controller
-
 from __future__ import annotations
 
 import random
@@ -8,6 +6,9 @@ from typing import Callable, Optional
 
 from .network import GENE_MAX, GENE_MIN, random_genome
 
+# genetic algorithm operators for the ER controller
+
+# config
 TOURNAMENT_SIZE = 5
 CROSSOVER_RATE = 0.85
 MUTATION_RATE = 0.10
@@ -110,3 +111,5 @@ def run(evaluate, population_size=24, generations=40, elite=2, seed=0,
         population = [Individual(g) for g in next_population(
             population, population_size, elite, rng)]
     return population, history
+
+# reviewed by Renjie Li in 26/12/10 18:33

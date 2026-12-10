@@ -35,6 +35,7 @@ SOURCE_WORLD = PROJECT_ROOT / "worlds" / "er_tmaze.wbt"
 TMP_ROOT = PROJECT_ROOT / "_tmp" / "bbr_runs"
 TIME_STEP = 32
 
+# AI generated for evaluation
 
 def find_webots(explicit=None):
     if explicit:

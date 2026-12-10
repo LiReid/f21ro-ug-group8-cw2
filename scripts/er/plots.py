@@ -1,4 +1,5 @@
 # regenerate ER figures from results/er (requires matplotlib)
+# AI generate for plot figures
 
 import csv
 import sys
@@ -193,7 +194,7 @@ def fig_network():
     arrow(8.8, 4.65, 8.95, 4.25)
     arrow(8.8, 3.45, 8.95, 3.85)
     ax.text(0.2, 5.75, "genome: 3 memory genes + 8x12 input weights + 8 biases "
-            "+ 2x8 output weights + 2 biases = 125 genes",
+                       "+ 2x8 output weights + 2 biases = 125 genes",
             fontsize=7, color="#444")
     fig.tight_layout()
     fig.savefig(FIG / "network.png")
@@ -237,3 +238,5 @@ if __name__ == "__main__":
     fig_network()
     fig_metrics()
     print("figures written to", FIG)
+
+# reviewed by Renjie Li in 26/12/10 18:27

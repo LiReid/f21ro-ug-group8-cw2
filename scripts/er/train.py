@@ -1,10 +1,6 @@
-# run ER evolutionary training in Webots
-# e.g. python scripts/er/train.py --generations 40 --population 24 --seed 1
-
 from __future__ import annotations
 
 import argparse
-import json
 import random
 import shutil
 import sys
@@ -19,11 +15,13 @@ from scripts.er._webots import (  # noqa: E402
     prepare_world,
     read_summary,
     run_webots,
-    tail,
 )
 
 DEFAULT_MODEL = PROJECT_ROOT / "models" / "er" / "best_genome.json"
 
+
+# training in Webots
+# command: python scripts/er/train.py --generations 40 --population 24 --seed 1
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description="Run ER evolutionary training in Webots")
@@ -47,8 +45,7 @@ def parse_args(argv=None):
     parser.add_argument("--port", type=int, default=None)
     parser.add_argument("--webots", default=None)
     parser.add_argument("--timeout", type=float, default=None)
-    parser.add_argument("--no-install", action="store_true",
-                        help="do not copy the best genome to models/er")
+    parser.add_argument("--no-install", action="store_true", help="do not copy the best genome to models/er")
     return parser.parse_args(argv)
 
 
@@ -111,3 +108,5 @@ def main(argv=None):
 
 if __name__ == "__main__":
     sys.exit(main())
+
+# reviewed by Renjie Li in 26/12/10 18:42

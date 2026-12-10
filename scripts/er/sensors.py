@@ -1,8 +1,9 @@
-# sensor normalisation shared by the ER controller and evaluator
-
 from __future__ import annotations
 
 from scripts.webot.sensors import apply_noise
+
+# sensor normalisation shared by the ER controller and evaluator
+
 
 # ground sensor range in this world: white ~845-980, black ~300
 GS_WHITE = 860.0
@@ -14,11 +15,10 @@ PS_TABLE = (
     (0.020, 384), (0.030, 235), (0.040, 158), (0.050, 120),
     (0.060, 104), (0.070, 67),
 )
-PS_MAX_RANGE = 0.070  # m
 
+PS_MAX_RANGE = 0.070  # m
 TOUCH_RAW = 2500  # touching / millimetres from wall
 CLOSE_RAW = 1000  # ~1-2 cm from wall
-
 SENSOR_COUNT = 11  # 3 ground + 8 proximity
 
 
@@ -58,3 +58,5 @@ def sensor_vector_noisy(ground_raw, proximity_raw, noise_std, rng):
     values = [ground_cue(raw) for raw in ground_raw]
     values.extend(closeness(distance) for distance in distances)
     return values
+
+# reviewed by Renjie Li in 26/12/10 18:28

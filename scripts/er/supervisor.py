@@ -22,6 +22,8 @@ supervisor/e-puck emitter-receiver handshake, pose reset values and
 T-maze reward zones and the GA operators live in ``scripts.er.ga``.
 """
 
+# AI generated
+
 from __future__ import annotations
 
 import argparse
@@ -595,8 +597,8 @@ class ERSession:
             row = metrics.as_row()
             print("[er] demo {}: success={} wrong={} t={:.2f} fitness={:.2f} "
                   "x={:+.3f} z={:+.3f}".format(
-                      maze, row["success"], row["wrong_turn"], row["success_time"],
-                      row["fitness"], row["final_x"], row["final_z"]), flush=True)
+                maze, row["success"], row["wrong_turn"], row["success_time"],
+                row["fitness"], row["final_x"], row["final_z"]), flush=True)
             if args.trace:
                 trace_path = Path(args.output) / f"demo_{maze}.csv"
                 trace_path.parent.mkdir(parents=True, exist_ok=True)
@@ -694,3 +696,5 @@ def main(argv=None):
 
 if __name__ == "__main__":
     main()
+
+# reviewed by Renjie Li in 26/12/10 18:39
