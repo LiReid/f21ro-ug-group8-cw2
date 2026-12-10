@@ -3,7 +3,6 @@ from typing import Callable, Optional, Tuple
 
 from scripts.webot import MAX_SPEED, WebotRobot
 
-
 """
 Task flow:
 
@@ -26,6 +25,7 @@ Task flow:
 # Distance thresholds are in metres (the Webots proximity sensors return
 # distance after raw2distance()).  The corridor in the supplied world is
 # only ~0.107 m wide, so a wall-following offset of 0.1 m is impossible.
+
 BLACK_THRESHOLD = 600.0  # gs value: white ~850, black mark ~300
 BLACK_MIN_SUM = 300.0  # reject the all-zero reading of an uninitialised sensor
 STARTUP_TIME = 0.2  # s, let Webots initialise all sensors before deciding
@@ -414,3 +414,5 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+# reviewed by Renjie Li in 26/12/10 17:54

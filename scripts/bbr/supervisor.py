@@ -30,7 +30,7 @@ CROSSBAR_Z_MIN = -0.40
 CROSSBAR_Z_MAX = -0.05
 
 
-# --------------------------------------------------------------------- maths
+# maths
 def _rotation_matrix(axis, angle):
     x, y, z = axis
     norm = math.sqrt(x * x + y * y + z * z)
@@ -195,11 +195,13 @@ def main():
             writer.writerows(trace)
     print("[bbr] maze={maze} trial={trial} yaw={yaw} noise={noise} success={success} "
           "time={time} path={path}".format(
-              maze=row["maze"], trial=row["trial"], yaw=row["yaw_deg"],
-              noise=row["noise_std"], success=row["success"], time=row["success_time"],
-              path=row["path_length"]), flush=True)
+        maze=row["maze"], trial=row["trial"], yaw=row["yaw_deg"],
+        noise=row["noise_std"], success=row["success"], time=row["success_time"],
+        path=row["path_length"]), flush=True)
     supervisor.simulationQuit(0)
 
 
 if __name__ == "__main__":
     main()
+
+# reviewed by Renjie Li in 26/12/10 17:59

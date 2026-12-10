@@ -1,5 +1,3 @@
-"""Webots entry point for the evolved (ER) e-puck controller."""
-
 import sys
 from pathlib import Path
 
