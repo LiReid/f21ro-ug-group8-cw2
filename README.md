@@ -1,12 +1,14 @@
 # f21ro UG Group8 cw2
 
 ## Group menbers
-- Jiahao Li  example.hw.ac.uk
-- Renjie Li  example.hw.ac.uk
-- Xinze Liu  example.hw.ac.uk
-- Yueke You  example.hw.ac.uk
+
+- Jiahao Li H00460435
+- Renjie Li H00460440
+- Xinze Liu H00460250
+- Yueke You H00460386
 
 ### contributions
+
 - Jiahao Li works for bbr implement and the webot interface lib.
 - Renjie Li works for er controller
 - Xinze Liu works for nr implement
@@ -24,29 +26,6 @@ The ‘food/reward’ will be at the end of one of the second arms. If the
 in the middle of the first arm), the robot should turn right at the end of the
 first-arm corridor. Otherwise, the robot should turn left. (Fig. 1).
 
-For more details, see `./docs/Coursework_2 (CW2)_2026.pdf`.
-
-
-## what should we do?
-
-Develop three independently designed solutions: (A) a behaviour-based
-controller, (B) an evolved feedback controller, and (C) a closed-loop spiking
-neural network (SNN) controller. All three must operate in the provided
-Webots T-maze worlds with the same starting pose, available ground and
-proximity sensors, wheel-speed limits, trial durations and evaluation
-conditions using the e-puck robot (Fig. 2).
-
-Behaviour-Based Robotics (BBR) uses a subsumption architecture to
-coordinate sensor-driven behaviours; behaviour activation may persist, but
-the detected marker or required turn must not be stored in a separate memory
-variable. Evolutionary Robotics (ER) uses population-based evolutionary
-search to optimise a robot behaviour against a T-maze navigation fitness
-function. Neurorobotics (NR) uses an explicitly simulated neural dynamical
-system with sensory encoding, membrane/spiking dynamics, neural memory
-and spike-to-wheel decoding in a closed perception-action loop. The required
-SNN must not be trained by the required evolutionary algorithm: the
-coursework isolates these approaches for comparison.
-
 ## environment
 
 - PC in GRID
@@ -57,10 +36,12 @@ Python environment:
 - default Python libraries (e.g. math, os, sys, etc.)
 - numpy, scikit-learn
 - all the libraries provided by Webots.
-  Other libraries such as TensorFlow or hugginface are not allowed. 
+  Other libraries such as TensorFlow or hugginface are not allowed.
 
 ## code struct
+
 main code:
+
 ```
 scripts/bbr : bbr implement
 scripts/er  : er  implement
@@ -70,30 +51,51 @@ scripts/webot : interface lib for webot
 ```
 
 other:
+
 ```
-controllers/ : webot controllers
-worlds/ : webot worlds
+controllers/ : Webots controller entry points and runtime.ini
+models/      : saved evolved ER genome (models/er/best_genome.json)
+results/     : archived evaluation metrics, summaries, and ER figures
+worlds/      : Webots T-maze worlds and floor texture
 ```
 
-For more details, see README in each folder.
+| Module     | Description                                    | Documentation                                      | Archived Results                            |
+|------------|------------------------------------------------|----------------------------------------------------|---------------------------------------------|
+| BBR        | Subsumption behaviour-based controller         | [scripts/bbr/README.md](scripts/bbr/README.md)     | `results/bbr/`                              |
+| ER         | Evolved memory-augmented MLP controller (GA)   | [scripts/er/README.md](scripts/er/README.md)       | `results/er/`, `models/er/best_genome.json` |
+| NR         | Closed-loop spiking neural network (SNN)       | [scripts/nr/README.md](scripts/nr/README.md)       | `results/nr/`                               |
+| Webots lib | Shared e-puck sensor, noise, and message layer | [scripts/webot/README.md](scripts/webot/README.md) | —                                           |
 
 ## How to run?
+
+### Interactive GUI (Webots)
+
 Change the controller in Webots, then restart the world.
 Do not remove `runtime.ini` in each controller folder, otherwise Webots cannot find its Python `controller` package.
 
-- bbr controller: `controllers/bbr/bbr.py` (open `worlds/e-puck_Robotics_TMaze_Webots2023.wbt` and set e-puck controller to `bbr`; ignore any warning about the removed Lab 4 starter controllers which are kept as template names for `scripts/nr/evaluate.py`)
-- er controller: `controllers/er/er.py` (open `worlds/er_tmaze.wbt` directly for the built-in `er` + `er_supervisor` demo; if switching only the e-puck controller to `er`, pass `--auto` in `controllerArgs`)
-- nr controller: `controllers/nr/nr.py` (set e-puck controller to `nr` in `worlds/er_tmaze.wbt` or run `scripts/nr/evaluate.py`)
+- bbr controller: `controllers/bbr/bbr.py` (open `worlds/e-puck_Robotics_TMaze_Webots2023.wbt` and set e-puck controller
+  to `bbr`; ignore any warning about the removed Lab 4 starter controllers which are kept as template names for
+  `scripts/nr/evaluate.py`)
+- er controller: `controllers/er/er.py` (open `worlds/er_tmaze.wbt` directly for the built-in `er` + `er_supervisor`
+  demo; if switching only the e-puck controller to `er`, pass `--auto` in `controllerArgs`)
+- nr controller: `controllers/nr/nr.py` (set e-puck controller to `nr` in `worlds/er_tmaze.wbt` or run
+  `scripts/nr/evaluate.py`)
 
+For more details ,see:
 
-## AI statement
+- `scripts/bbr/README.md`
+- `scripts/er/README.md`
+- `scripts/nr/README.md`
+
+## AI usage
+
 These files use generative AI tools:
-- scripts/bbr/evaluate.py and scripts/bbr/supervisor.py :
+
+- scripts/bbr/evaluate.py and scripts/bbr/supervisor.py : evaluation
 - scripts/er/_webots.py: for webot interface
 - scripts/er/plots.py: visualize training results
-- scripts/er/evaluate.py and scripts/er/supervisor.py
-- scripts/nr/evaluate.py
-- scripts/nr/supervisor.py
+- scripts/er/evaluate.py and scripts/er/supervisor.py : evaluation
+- scripts/nr/evaluate.py and scripts/nr/supervisor.py : evaluation
 
 All code generated by AI was reviewed.
 
