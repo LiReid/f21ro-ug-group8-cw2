@@ -1,4 +1,3 @@
-"""Recompute NR metrics through first success, preserving the full recordings."""
 from __future__ import annotations
 
 import argparse
@@ -8,6 +7,8 @@ import math
 import statistics
 from pathlib import Path
 
+
+# Recompute NR metrics through first success, preserving the full recordings.
 
 def trial_metrics(samples, maze, trial, yaw=0.0, noise=0.0, seed=1000, trace=""):
     if not samples:
@@ -96,3 +97,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# reviewed by Renjie Li in 26/12/10 20:10

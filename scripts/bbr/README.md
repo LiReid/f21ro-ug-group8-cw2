@@ -1,4 +1,4 @@
-# BBR — Behaviour-Based T-Maze Controller
+# BBR
 
 Subsumption-style e-puck controller for the two T-maze configurations:
 

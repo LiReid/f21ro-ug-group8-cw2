@@ -104,3 +104,6 @@ class WebotRobot:
         # execute the speed command. rad/s
         self._left_motor.setVelocity(max(-MAX_SPEED, min(MAX_SPEED, left)))
         self._right_motor.setVelocity(max(-MAX_SPEED, min(MAX_SPEED, right)))
+
+
+# reviewed by Renjie Li in 26/12/10 20:22

@@ -19,6 +19,8 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from scripts.er._webots import run_webots, tail
 
 
+# AI generated
+
 def prepare_world(output, trials, seconds, threshold, motor_gain, name,
                   yaw_list="0", noise_list="0"):
     project = PROJECT_ROOT / "_tmp" / "nr_runs" / name
@@ -107,3 +109,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# reviewed by Renjie Li in 26/12/10 20:00

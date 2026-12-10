@@ -1,5 +1,3 @@
-# spiking controller for the e-puck T-maze
-
 from __future__ import annotations
 
 import argparse
@@ -17,6 +15,8 @@ TURN_SPEED = MAX_SPEED / 3
 MOTOR_SUBSTEPS = 24
 TRIAL_SECONDS = 60
 
+
+# spiking controller for the e-puck T-maze
 
 def clamp(value: float, low: float, high: float) -> float:
     return max(low, min(high, value))
@@ -265,3 +265,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+# reviewed by Renjie Li in 26/12/10 20:12

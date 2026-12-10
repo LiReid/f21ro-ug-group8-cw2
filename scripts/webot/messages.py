@@ -1,5 +1,5 @@
 import json
-
+# msg portocol
 
 # parse "config <noise_std> <seed>" or {"type": "config", "noise": ..., "seed": ...}
 # returns (noise_std, seed) or None for unrelated / malformed messages
@@ -40,3 +40,5 @@ def parse_config(message):
         except ValueError:
             return None
     return None
+
+# reviewed by Renjie Li in 26/12/10 20:20

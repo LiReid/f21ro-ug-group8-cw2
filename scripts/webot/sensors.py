@@ -27,3 +27,5 @@ def apply_noise(ground_raw, distances, noise_std, rng):
         value = distance + rng.gauss(0.0, scale_d)
         noisy_distances.append(max(0.0, min(PS_MAX_RANGE, value)))
     return ground, noisy_distances
+
+# reviewed by Renjie Li in 26/12/10 20:23

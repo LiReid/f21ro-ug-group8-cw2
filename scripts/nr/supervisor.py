@@ -21,6 +21,9 @@ TIME_STEP = 32
 START = [0.007, 0.0, 0.35]
 
 
+# AI generated
+
+
 def write_csv(path, rows):
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
@@ -169,3 +172,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# reviewed by Renjie Li in 26/12/10 20:07
