@@ -1,5 +1,0 @@
-[environment variables for Windows]
-PYTHONPATH = "$(WEBOTS_HOME)\lib\controller\python"
-
-[python]
-COMMAND = python

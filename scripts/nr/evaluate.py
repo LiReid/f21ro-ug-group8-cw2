@@ -54,6 +54,10 @@ def prepare_world(output, trials, seconds, threshold, motor_gain, name,
         (directory / "runtime.ini").write_text(
             '[environment variables for Windows]\n'
             'PYTHONPATH = "$(WEBOTS_HOME)\\lib\\controller\\python"\n'
+            '\n[environment variables for Linux]\n'
+            'PYTHONPATH = "$(WEBOTS_HOME)/lib/controller/python"\n'
+            '\n[environment variables for macOS]\n'
+            'PYTHONPATH = "$(WEBOTS_HOME)/Contents/lib/controller/python"\n'
             f'\n[python]\nCOMMAND = {sys.executable}\n', encoding="utf-8")
     return world
 

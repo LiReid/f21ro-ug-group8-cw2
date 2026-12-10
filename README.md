@@ -75,15 +75,15 @@ controllers/ : webot controllers
 worlds/ : webot worlds
 ```
 
-For more details, see README in each floder.
+For more details, see README in each folder.
 
 ## How to run?
-Change the controller in webot, then restart the world.
-And do not remove the runtime.ini in controller folder, otherwise webot cant find the python path.
+Change the controller in Webots, then restart the world.
+Do not remove `runtime.ini` in each controller folder, otherwise Webots cannot find its Python `controller` package.
 
-- bbr controller: controller/bbr/bbr.py
-- er controller: controller/er/er.py
-- nr controller: controller/nr/nr.py
+- bbr controller: `controllers/bbr/bbr.py` (open `worlds/e-puck_Robotics_TMaze_Webots2023.wbt` and set e-puck controller to `bbr`; ignore any warning about the removed Lab 4 starter controllers which are kept as template names for `scripts/nr/evaluate.py`)
+- er controller: `controllers/er/er.py` (open `worlds/er_tmaze.wbt` directly for the built-in `er` + `er_supervisor` demo; if switching only the e-puck controller to `er`, pass `--auto` in `controllerArgs`)
+- nr controller: `controllers/nr/nr.py` (set e-puck controller to `nr` in `worlds/er_tmaze.wbt` or run `scripts/nr/evaluate.py`)
 
 
 ## AI statement

@@ -44,8 +44,8 @@ persists through the open T-junction, and enables `TURN_RIGHT`. Without the mark
 
 1. Open the unmodified T-maze A / T-maze B world (`START` handles the original saved pose).
 2. Set the e-puck controller to `bbr` (`controllers/bbr/bbr.py`).
-3. Configure your local `controllers/bbr/runtime.ini` (gitignored) with `PYTHONPATH` pointing to
-   `$(WEBOTS_HOME)/lib/controller/python` and `[python] COMMAND` pointing to your Python executable.
+3. `controllers/bbr/runtime.ini` is tracked and already configures `PYTHONPATH` for Windows/Linux/macOS.
+   If Webots cannot find your Python interpreter, set it in Webots Preferences or add a local `[python] COMMAND` entry.
 
 ## Evaluation
 
