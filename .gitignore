@@ -38,6 +38,4 @@ results/**/webots.log
 results/**/config_received.jsonl
 results/bbr/diagnosis/
 
-# Lab 4 ER skeleton controllers (not used by our solutions)
 controllers/epuck_python - ER/
-controllers/supervisorGA - ER/

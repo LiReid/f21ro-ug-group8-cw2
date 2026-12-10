@@ -24,7 +24,7 @@ highest-priority action with `activation(data) > 0.5`:
 
 | Priority | Action                         | Role                                                                                                                                                                                      |
 |---------:|--------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-|      200 | `START`                        | Rotates left in place from the world's saved right-facing pose, leans toward the left wall, then exits permanently.                                                                       |
+|      200 | `START`                        | Aligns up the stem (if starting from a rotated pose such as the world file's saved orientation), leans toward the left wall, then exits permanently. |
 |      121 | `TURN_RIGHT`                   | Executes a ~90° right turn at the T-junction when `FOLLOW_RIGHT` is active.                                                                                                               |
 |      120 | `TURN_LEFT`                    | Executes a ~90° left turn at the T-junction when `FOLLOW_LEFT` is active.                                                                                                                 |
 |       60 | `SEEK_RIGHT_WALL`              | Triggered by the black mark; steers toward the right wall via PD control until the right wall is clearly nearer than the left.                                                            |
@@ -42,8 +42,11 @@ persists through the open T-junction, and enables `TURN_RIGHT`. Without the mark
 
 ## Running in Webots
 
-1. Open the unmodified T-maze A / T-maze B world (`START` handles the original saved pose).
-2. Set the e-puck controller to `bbr` (`controllers/bbr/bbr.py`).
+1. Open the unmodified supplied world `worlds/e-puck_Robotics_TMaze_Webots2023.wbt` and keep its default `DEF GA`
+   supervisor (`supervisorGA - ER`), which places the e-puck at the prescribed start pose (`[0.007, 0.0, 0.35]`,
+   `[-0.5, 0.5, 0.5, 2.09]`). For T-maze B, set `DEF Mark` `translation.y` to `-0.0249` (default `-0.1` is T-maze A).
+   (`START` also handles the world file's raw saved pose if run without the supervisor.)
+2. Set the e-puck controller (`DEF Controller`) to `bbr` (`controllers/bbr/bbr.py`) and restart the simulation.
 3. `controllers/bbr/runtime.ini` is tracked and already configures `PYTHONPATH` for Windows/Linux/macOS.
    If Webots cannot find your Python interpreter, set it in Webots Preferences or add a local `[python] COMMAND` entry.
 

@@ -16,7 +16,7 @@ Uses only `ps0`–`ps7` and `gs0`–`gs2` with no GPS or world geometry modifica
 | [`controller.py`](controller.py)                      | Webots e-puck controller (supervised and standalone modes)           |
 | [`train.py`](train.py) / [`evaluate.py`](evaluate.py) | CLI launchers for Webots training and evaluation                     |
 | [`plots.py`](plots.py)                                | Regenerates figures in `results/er/figures/` (requires `matplotlib`) |
-| `worlds/er_tmaze.wbt`                                 | Copy of the supplied world with ER controller names only             |
+| `worlds/er_tmaze.wbt`                                 | Auxiliary world copy (same geometry) for ER CLI & `demo` mode        |
 | `models/er/best_genome.json`                          | Final evolved genome                                                 |
 
 ## Controller Architecture
@@ -65,7 +65,17 @@ opposite arm. `touch_steps` counts steps with raw proximity ≥ 2500 (`close_ste
 
 ## Usage
 
-All commands run from the repository root and launch Webots R2023b automatically.
+### Interactive GUI (Webots)
+
+1. Open the unmodified supplied world `worlds/e-puck_Robotics_TMaze_Webots2023.wbt` and keep its default `DEF GA`
+   supervisor (`supervisorGA - ER`), which places the e-puck at the prescribed start pose (`[0.007, 0.0, 0.35]`,
+   `[-0.5, 0.5, 0.5, 2.09]`). For T-maze B, set `DEF Mark` `translation.y` to `-0.0249` (default `-0.1` is T-maze A).
+2. Set the e-puck controller (`DEF Controller`) to `er` (`controllers/er/er.py`) and pass `--auto` in `controllerArgs`
+   (automatically loads `models/er/best_genome.json` and starts after a `0.30 s` settling delay).
+3. Restart the simulation. (Alternatively, open `worlds/er_tmaze.wbt` directly to run the built-in `er_supervisor --mode demo`
+   sequence across T-maze A and B.)
+
+All CLI commands below run from the repository root and launch Webots R2023b automatically.
 
 ### Training (reproduce `models/er/best_genome.json`)
 

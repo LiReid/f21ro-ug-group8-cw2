@@ -32,7 +32,15 @@ units):
 
 ## Usage
 
-Run all commands from the repository root with Python 3 and Webots R2023b.
+### Interactive GUI (Webots)
+
+1. Open the unmodified supplied world `worlds/e-puck_Robotics_TMaze_Webots2023.wbt` and keep its default `DEF GA`
+   supervisor (`supervisorGA - ER`), which places the e-puck at the prescribed start pose (`[0.007, 0.0, 0.35]`,
+   `[-0.5, 0.5, 0.5, 2.09]`). For T-maze B, set `DEF Mark` `translation.y` to `-0.0249` (default `-0.1` is T-maze A).
+2. Set the e-puck controller (`DEF Controller`) to `nr` (`controllers/nr/nr.py`; no extra `controllerArgs` needed).
+3. Restart the simulation.
+
+Run all CLI commands below from the repository root with Python 3 and Webots R2023b.
 
 ### Closed-loop evaluation
 
@@ -55,7 +63,7 @@ python scripts/nr/evaluate.py --trials 3 --yaw-list=-15,15 --noise-list=0 --out 
 Outputs include `configuration.json`, `eval_trials.csv`, `summary.json`, `config_received.jsonl`, and full 60 s
 per-trial `trace_*.csv` files. Existing output directories are not overwritten.
 
-### Standalone, replay, parameter sweeps & GUI
+### Standalone, replay & parameter sweeps
 
 ```bash
 python controllers/nr/nr.py --demo

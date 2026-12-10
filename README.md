@@ -1,6 +1,6 @@
 # f21ro UG Group8 cw2
 
-## Group menbers
+## Group members
 
 - Jiahao Li H00460435
 - Renjie Li H00460440
@@ -14,7 +14,7 @@
 - Xinze Liu works for nr implement
 - Yueke You works for evaluations (mainly task4)
 
-## Problem describption
+## Problem description
 
 Imagine a T-Maze with two arms, with food available at the end of each arm
 depending on environmental clues (Fig. 1). A “robot-rat” should start at the
@@ -29,14 +29,14 @@ first-arm corridor. Otherwise, the robot should turn left. (Fig. 1).
 ## environment
 
 - PC in GRID
-- Webot 2023b
+- Webots R2023b
 
 Python environment:
 
 - default Python libraries (e.g. math, os, sys, etc.)
 - numpy, scikit-learn
 - all the libraries provided by Webots.
-  Other libraries such as TensorFlow or hugginface are not allowed.
+  Other libraries such as TensorFlow or Hugging Face are not allowed.
 
 ## code struct
 
@@ -53,7 +53,7 @@ scripts/webot : interface lib for webot
 other:
 
 ```
-controllers/ : Webots controller entry points and runtime.ini
+controllers/ : Webots controller entry points, runtime.ini, and the start-pose supervisor (`supervisorGA - ER`)
 models/      : saved evolved ER genome (models/er/best_genome.json)
 results/     : archived evaluation metrics, summaries, and ER figures
 worlds/      : Webots T-maze worlds and floor texture
@@ -70,16 +70,20 @@ worlds/      : Webots T-maze worlds and floor texture
 
 ### Interactive GUI (Webots)
 
-Change the controller in Webots, then restart the world.
+All three controllers run directly in the unmodified supplied world `worlds/e-puck_Robotics_TMaze_Webots2023.wbt`.
+Keep the world's built-in `DEF GA` supervisor set to `supervisorGA - ER` (`controllers/supervisorGA - ER/supervisorGA - ER.py`):
+it places the e-puck at the prescribed Lab 4 start pose (`[0.007, 0.0, 0.35]`, `[-0.5, 0.5, 0.5, 2.09]`) once at startup
+without modifying the `.wbt` file. To switch between T-maze A (default, no black mark) and T-maze B (black mark visible),
+set `DEF Mark` `translation.y` to `-0.1` (A) or `-0.0249` (B), or open the corresponding A/B world file.
+
+Change the e-puck (`DEF Controller`) controller in Webots, then restart the world.
 Do not remove `runtime.ini` in each controller folder, otherwise Webots cannot find its Python `controller` package.
 
-- bbr controller: `controllers/bbr/bbr.py` (open `worlds/e-puck_Robotics_TMaze_Webots2023.wbt` and set e-puck controller
-  to `bbr`; ignore any warning about the removed Lab 4 starter controllers which are kept as template names for
-  `scripts/nr/evaluate.py`)
-- er controller: `controllers/er/er.py` (open `worlds/er_tmaze.wbt` directly for the built-in `er` + `er_supervisor`
-  demo; if switching only the e-puck controller to `er`, pass `--auto` in `controllerArgs`)
-- nr controller: `controllers/nr/nr.py` (set e-puck controller to `nr` in `worlds/er_tmaze.wbt` or run
-  `scripts/nr/evaluate.py`)
+- bbr controller: `controllers/bbr/bbr.py` — set e-puck controller to `bbr`.
+- er controller: `controllers/er/er.py` — set e-puck controller to `er` and pass `--auto` in `controllerArgs` (automatically loads `models/er/best_genome.json`).
+- nr controller: `controllers/nr/nr.py` — set e-puck controller to `nr` (no extra `controllerArgs` needed).
+
+(Optional: `worlds/er_tmaze.wbt` is an auxiliary copy with the same maze geometry used by CLI scripts and for running `er_supervisor --mode demo` across A and B automatically.)
 
 For more details ,see:
 
